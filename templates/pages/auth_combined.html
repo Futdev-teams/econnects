@@ -1,0 +1,177 @@
+{% extends "base.html" %}
+{% load static %}
+{% load i18n %}
+
+{% block title %}E-Connect - {% if active_form == 'register' %}Inscription{% else %}Connexion{% endif %}{% endblock %}
+
+{% block content %}
+<div class="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary-50 to-blue-100 dark:from-gray-900 dark:to-gray-800 py-12 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-md w-full space-y-8">
+        <!-- Logo -->
+        <div class="text-center">
+            <a href="{% url 'home' %}" class="inline-flex items-center">
+                <i class="fas fa-handshake text-4xl text-primary-600 mr-3"></i>
+                <span class="text-3xl font-bold text-gray-900 dark:text-white">E-Connect</span>
+            </a>
+            <p class="mt-2 text-gray-600 dark:text-gray-400">
+                {% if active_form == 'register' %}
+                    Créez votre compte pour commencer
+                {% else %}
+                    Connectez-vous à votre compte
+                {% endif %}
+            </p>
+        </div>
+
+        <!-- Form Container -->
+        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-8">
+            <!-- Toggle Buttons -->
+            <div class="flex mb-8 bg-gray-100 dark:bg-gray-700 rounded-lg p-1">
+                <button onclick="showForm('login')" id="login-tab" class="flex-1 py-2 px-4 text-sm font-medium rounded-md transition-colors
+                    {% if active_form == 'login' %}bg-white dark:bg-gray-600 text-primary-600 dark:text-white shadow-sm{% else %}text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300{% endif %}">
+                    Connexion
+                </button>
+                <button onclick="showForm('register')" id="register-tab" class="flex-1 py-2 px-4 text-sm font-medium rounded-md transition-colors
+                    {% if active_form == 'register' %}bg-white dark:bg-gray-600 text-primary-600 dark:text-white shadow-sm{% else %}text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300{% endif %}">
+                    Inscription
+                </button>
+            </div>
+
+            <!-- Login Form -->
+            <form method="post" id="login-form" class="space-y-6 {% if active_form != 'login' %}hidden{% endif %}">
+                {% csrf_token %}
+                <input type="hidden" name="login" value="1">
+                
+                <div>
+                    <label for="{{ login_form.username.id_for_label }}" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                        {{ login_form.username.label }}
+                    </label>
+                    {{ login_form.username }}
+                    {% if login_form.username.errors %}
+                        <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ login_form.username.errors.0 }}</p>
+                    {% endif %}
+                </div>
+
+                <div>
+                    <label for="{{ login_form.password.id_for_label }}" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                        {{ login_form.password.label }}
+                    </label>
+                    {{ login_form.password }}
+                    {% if login_form.password.errors %}
+                        <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ login_form.password.errors.0 }}</p>
+                    {% endif %}
+                </div>
+
+                {% if login_form.non_field_errors %}
+                    <div class="text-red-600 dark:text-red-400 text-sm">
+                        {{ login_form.non_field_errors.0 }}
+                    </div>
+                {% endif %}
+
+                <button type="submit" class="w-full flex justify-center py-3 px-4 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 transition-colors">
+                    <i class="fas fa-sign-in-alt mr-2"></i>
+                    Se connecter
+                </button>
+            </form>
+
+            <!-- Register Form -->
+            <form method="post" id="register-form" class="space-y-6 {% if active_form != 'register' %}hidden{% endif %}">
+                {% csrf_token %}
+                <input type="hidden" name="register" value="1">
+                
+                <div>
+                    <label for="{{ register_form.username.id_for_label }}" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                        {{ register_form.username.label }}
+                    </label>
+                    {{ register_form.username }}
+                    {% if register_form.username.errors %}
+                        <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ register_form.username.errors.0 }}</p>
+                    {% endif %}
+                </div>
+
+                <div>
+                    <label for="{{ register_form.email.id_for_label }}" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                        {{ register_form.email.label }}
+                    </label>
+                    {{ register_form.email }}
+                    {% if register_form.email.errors %}
+                        <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ register_form.email.errors.0 }}</p>
+                    {% endif %}
+                </div>
+
+                <div>
+                    <label for="{{ register_form.role.id_for_label }}" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                        {{ register_form.role.label }}
+                    </label>
+                    {{ register_form.role }}
+                    {% if register_form.role.errors %}
+                        <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ register_form.role.errors.0 }}</p>
+                    {% endif %}
+                </div>
+
+                <div>
+                    <label for="{{ register_form.password1.id_for_label }}" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                        {{ register_form.password1.label }}
+                    </label>
+                    {{ register_form.password1 }}
+                    {% if register_form.password1.errors %}
+                        <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ register_form.password1.errors.0 }}</p>
+                    {% endif %}
+                </div>
+
+                <div>
+                    <label for="{{ register_form.password2.id_for_label }}" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                        {{ register_form.password2.label }}
+                    </label>
+                    {{ register_form.password2 }}
+                    {% if register_form.password2.errors %}
+                        <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ register_form.password2.errors.0 }}</p>
+                    {% endif %}
+                </div>
+
+                {% if register_form.non_field_errors %}
+                    <div class="text-red-600 dark:text-red-400 text-sm">
+                        {{ register_form.non_field_errors.0 }}
+                    </div>
+                {% endif %}
+
+                <button type="submit" class="w-full flex justify-center py-3 px-4 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 transition-colors">
+                    <i class="fas fa-user-plus mr-2"></i>
+                    S'inscrire
+                </button>
+            </form>
+
+            <!-- Back to Home -->
+            <div class="mt-6 text-center">
+                <a href="{% url 'home' %}" class="text-sm text-primary-600 dark:text-primary-400 hover:text-primary-500 dark:hover:text-primary-300">
+                    ← Retour à l'accueil
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function showForm(formType) {
+    const loginForm = document.getElementById('login-form');
+    const registerForm = document.getElementById('register-form');
+    const loginTab = document.getElementById('login-tab');
+    const registerTab = document.getElementById('register-tab');
+    
+    if (formType === 'login') {
+        loginForm.classList.remove('hidden');
+        registerForm.classList.add('hidden');
+        loginTab.classList.add('bg-white', 'dark:bg-gray-600', 'text-primary-600', 'dark:text-white', 'shadow-sm');
+        loginTab.classList.remove('text-gray-500', 'dark:text-gray-400');
+        registerTab.classList.remove('bg-white', 'dark:bg-gray-600', 'text-primary-600', 'dark:text-white', 'shadow-sm');
+        registerTab.classList.add('text-gray-500', 'dark:text-gray-400');
+    } else {
+        registerForm.classList.remove('hidden');
+        loginForm.classList.add('hidden');
+        registerTab.classList.add('bg-white', 'dark:bg-gray-600', 'text-primary-600', 'dark:text-white', 'shadow-sm');
+        registerTab.classList.remove('text-gray-500', 'dark:text-gray-400');
+        loginTab.classList.remove('bg-white', 'dark:bg-gray-600', 'text-primary-600', 'dark:text-white', 'shadow-sm');
+        loginTab.classList.add('text-gray-500', 'dark:text-gray-400');
+    }
+}
+</script>
+{% endblock %}

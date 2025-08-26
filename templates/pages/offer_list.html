@@ -1,0 +1,188 @@
+{% extends "base.html" %}
+{% load static %}
+{% load i18n %}
+{% load humanize %}
+
+{% block title %}E-Connect - {% trans "Offres" %}{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <!-- Header -->
+    <div class="bg-white dark:bg-gray-800 shadow">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center py-6">
+                <div>
+                    <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
+                        {% trans "Offres disponibles" %}
+                    </h1>
+                    <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">
+                        {% trans "Découvrez les opportunités qui vous correspondent" %}
+                    </p>
+                </div>
+                <div class="flex space-x-3">
+                    <a href="{% url 'dashboard' %}" class="bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 px-4 py-2 rounded-md text-sm font-medium transition-colors">
+                        ← {% trans "Retour" %}
+                    </a>
+                    {% if user.is_actor %}
+                        <a href="{% url 'offer_create' %}" class="bg-primary-600 hover:bg-primary-700 text-white px-4 py-2 rounded-md text-sm font-medium transition-colors">
+                            <i class="fas fa-plus mr-2"></i>{% trans "Nouvelle offre" %}
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6 mb-6">
+            <form method="get" class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                        {% trans "Recherche" %}
+                    </label>
+                    <input type="text" name="q" value="{{ request.GET.q }}" placeholder="{% trans 'Mots-clés...' %}" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                        {% trans "Type d'offre" %}
+                    </label>
+                    <select name="type" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
+                        <option value="">{% trans "Tous les types" %}</option>
+                        <option value="cash" {% if request.GET.type == 'cash' %}selected{% endif %}>Cash</option>
+                        <option value="service" {% if request.GET.type == 'service' %}selected{% endif %}>Service</option>
+                        <option value="material" {% if request.GET.type == 'material' %}selected{% endif %}>Matériel</option>
+                        <option value="equity" {% if request.GET.type == 'equity' %}selected{% endif %}>Equity</option>
+                        <option value="revshare" {% if request.GET.type == 'revshare' %}selected{% endif %}>Revenue Share</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                        {% trans "Valeur min (FCFA)" %}
+                    </label>
+                    <input type="number" name="min_value" value="{{ request.GET.min_value }}" placeholder="0" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
+                </div>
+                <div class="flex items-end">
+                    <button type="submit" class="w-full bg-primary-600 hover:bg-primary-700 text-white px-4 py-2 rounded-md font-medium transition-colors">
+                        <i class="fas fa-search mr-2"></i>{% trans "Filtrer" %}
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Offers Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {% for offer in offres %}
+                <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md hover:shadow-lg transition-shadow">
+                    <div class="p-6">
+                        <!-- Header -->
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="px-3 py-1 bg-primary-100 dark:bg-primary-900/30 text-primary-800 dark:text-primary-300 text-sm rounded-full">
+                                {{ offer.get_type_offre_display }}
+                            </span>
+                            <span class="text-sm text-gray-500 dark:text-gray-400">
+                                {{ offer.date_publication|date:"d M Y" }}
+                            </span>
+                        </div>
+
+                        <!-- Title and Description -->
+                        <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
+                            {{ offer.titre }}
+                        </h3>
+                        <p class="text-gray-600 dark:text-gray-300 text-sm mb-4 line-clamp-3">
+                            {{ offer.description|truncatewords:25 }}
+                        </p>
+
+                        <!-- Actor Info -->
+                        <div class="flex items-center mb-4">
+                            <div class="w-8 h-8 bg-gray-200 dark:bg-gray-600 rounded-full flex items-center justify-center">
+                                <i class="fas fa-user text-gray-500 dark:text-gray-400 text-sm"></i>
+                            </div>
+                            <div class="ml-3">
+                                <p class="text-sm font-medium text-gray-900 dark:text-white">
+                                    {{ offer.actor.username }}
+                                </p>
+                                {% if offer.actor.profile.organisation %}
+                                    <p class="text-xs text-gray-500 dark:text-gray-400">
+                                        {{ offer.actor.profile.organisation }}
+                                    </p>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Value and Actions -->
+                        <div class="flex items-center justify-between">
+                            <span class="text-lg font-bold text-primary-600 dark:text-primary-400">
+                                {{ offer.value_cfa|floatformat:0|intcomma }} FCFA
+                            </span>
+                            <div class="flex space-x-2">
+                                <a href="{% url 'offer_detail' offer.pk %}" class="bg-primary-600 hover:bg-primary-700 text-white px-3 py-1 rounded text-sm font-medium transition-colors">
+                                    {% trans "Voir" %}
+                                </a>
+                                {% if user.is_entrepreneur and user != offer.actor %}
+                                    <a href="{% url 'application_create' offer.pk %}" class="bg-green-600 hover:bg-green-700 text-white px-3 py-1 rounded text-sm font-medium transition-colors">
+                                        {% trans "Postuler" %}
+                                    </a>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Additional Info -->
+                        <div class="mt-4 pt-4 border-t border-gray-200 dark:border-gray-700">
+                            <div class="flex items-center justify-between text-xs text-gray-500 dark:text-gray-400">
+                                <span>
+                                    <i class="fas fa-eye mr-1"></i>{{ offer.views_count }} {% trans "vues" %}
+                                </span>
+                                {% if offer.date_disponibilite %}
+                                    <span>
+                                        <i class="fas fa-calendar mr-1"></i>{{ offer.date_disponibilite|date:"d M Y" }}
+                                    </span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% empty %}
+                <div class="col-span-full text-center py-12">
+                    <i class="fas fa-search text-4xl text-gray-400 dark:text-gray-600 mb-4"></i>
+                    <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-2">
+                        {% trans "Aucune offre trouvée" %}
+                    </h3>
+                    <p class="text-gray-500 dark:text-gray-400">
+                        {% trans "Essayez de modifier vos critères de recherche." %}
+                    </p>
+                </div>
+            {% endfor %}
+        </div>
+
+        <!-- Pagination -->
+        {% if is_paginated %}
+            <div class="mt-8 flex justify-center">
+                <nav class="flex items-center space-x-2">
+                    {% if page_obj.has_previous %}
+                        <a href="?page=1{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}{% if request.GET.type %}&type={{ request.GET.type }}{% endif %}{% if request.GET.min_value %}&min_value={{ request.GET.min_value }}{% endif %}" class="px-3 py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 rounded-md hover:bg-gray-50 dark:bg-gray-800 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-700">
+                            {% trans "Premier" %}
+                        </a>
+                        <a href="?page={{ page_obj.previous_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}{% if request.GET.type %}&type={{ request.GET.type }}{% endif %}{% if request.GET.min_value %}&min_value={{ request.GET.min_value }}{% endif %}" class="px-3 py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 rounded-md hover:bg-gray-50 dark:bg-gray-800 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-700">
+                            {% trans "Précédent" %}
+                        </a>
+                    {% endif %}
+
+                    <span class="px-3 py-2 text-sm font-medium text-gray-700 bg-primary-50 border border-primary-300 rounded-md dark:bg-primary-900/30 dark:border-primary-600 dark:text-primary-300">
+                        {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}
+                    </span>
+
+                    {% if page_obj.has_next %}
+                        <a href="?page={{ page_obj.next_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}{% if request.GET.type %}&type={{ request.GET.type }}{% endif %}{% if request.GET.min_value %}&min_value={{ request.GET.min_value }}{% endif %}" class="px-3 py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 rounded-md hover:bg-gray-50 dark:bg-gray-800 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-700">
+                            {% trans "Suivant" %}
+                        </a>
+                        <a href="?page={{ page_obj.paginator.num_pages }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}{% if request.GET.type %}&type={{ request.GET.type }}{% endif %}{% if request.GET.min_value %}&min_value={{ request.GET.min_value }}{% endif %}" class="px-3 py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 rounded-md hover:bg-gray-50 dark:bg-gray-800 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-700">
+                            {% trans "Dernier" %}
+                        </a>
+                    {% endif %}
+                </nav>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

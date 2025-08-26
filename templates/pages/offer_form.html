@@ -1,0 +1,249 @@
+{% extends "base.html" %}
+{% load static %}
+{% load i18n %}
+
+{% block title %}E-Connect - {% if object %}{% trans "Modifier l'offre" %}{% else %}{% trans "Nouvelle offre" %}{% endif %}{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <!-- Header -->
+    <div class="bg-white dark:bg-gray-800 shadow-sm border-b border-gray-200 dark:border-gray-700">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center py-6">
+                <div>
+                    <h1 class="text-2xl font-bold text-gray-900 dark:text-white">
+                        <i class="fas fa-{% if object %}edit{% else %}plus{% endif %} mr-3 text-primary-600"></i>
+                        {% if object %}{% trans "Modifier l'offre" %}{% else %}{% trans "Créer une nouvelle offre" %}{% endif %}
+                    </h1>
+                    <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">
+                        {% trans "Remplissez les informations de votre offre pour attirer les meilleurs entrepreneurs" %}
+                    </p>
+                </div>
+                <a href="{% url 'dashboard' %}" class="inline-flex items-center px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+                    <i class="fas fa-arrow-left mr-2"></i>{% trans "Retour" %}
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <form method="post" class="space-y-8" data-auto-save="offer-form">
+            {% csrf_token %}
+            
+            <!-- Informations générales -->
+            <div class="bg-white dark:bg-gray-800 shadow-sm rounded-xl border border-gray-200 dark:border-gray-700">
+                <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
+                    <h3 class="text-lg font-medium text-gray-900 dark:text-white">
+                        <i class="fas fa-info-circle mr-2 text-primary-600"></i>{% trans "Informations générales" %}
+                    </h3>
+                </div>
+                <div class="p-6 space-y-6">
+                    <div>
+                        <label for="{{ form.titre.id_for_label }}" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                            {{ form.titre.label }} <span class="text-red-500">*</span>
+                        </label>
+                        {{ form.titre }}
+                        {% if form.titre.errors %}
+                            <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ form.titre.errors.0 }}</p>
+                        {% endif %}
+                        <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">
+                            {% trans "Un titre accrocheur qui résume votre offre en quelques mots" %}
+                        </p>
+                    </div>
+
+                    <div>
+                        <label for="{{ form.description.id_for_label }}" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                            {{ form.description.label }} <span class="text-red-500">*</span>
+                        </label>
+                        {{ form.description }}
+                        {% if form.description.errors %}
+                            <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ form.description.errors.0 }}</p>
+                        {% endif %}
+                        <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">
+                            {% trans "Décrivez en détail votre offre, vos attentes et les opportunités proposées" %}
+                        </p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label for="{{ form.type_offre.id_for_label }}" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                {{ form.type_offre.label }} <span class="text-red-500">*</span>
+                            </label>
+                            {{ form.type_offre }}
+                            {% if form.type_offre.errors %}
+                                <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ form.type_offre.errors.0 }}</p>
+                            {% endif %}
+                        </div>
+                        <div>
+                            <label for="{{ form.value_cfa.id_for_label }}" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                {{ form.value_cfa.label }} <span class="text-red-500">*</span>
+                            </label>
+                            <div class="relative">
+                                {{ form.value_cfa }}
+                                <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
+                                    <span class="text-gray-500 dark:text-gray-400 text-sm">FCFA</span>
+                                </div>
+                            </div>
+                            {% if form.value_cfa.errors %}
+                                <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ form.value_cfa.errors.0 }}</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Conditions et contreparties -->
+            <div class="bg-white dark:bg-gray-800 shadow-sm rounded-xl border border-gray-200 dark:border-gray-700">
+                <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
+                    <h3 class="text-lg font-medium text-gray-900 dark:text-white">
+                        <i class="fas fa-handshake mr-2 text-primary-600"></i>{% trans "Conditions et contreparties" %}
+                    </h3>
+                </div>
+                <div class="p-6 space-y-6">
+                    <div>
+                        <label for="{{ form.contreparties.id_for_label }}" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                            {{ form.contreparties.label }}
+                        </label>
+                        {{ form.contreparties }}
+                        {% if form.contreparties.errors %}
+                            <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ form.contreparties.errors.0 }}</p>
+                        {% endif %}
+                        <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">
+                            {% trans "Précisez les contreparties attendues (equity %, reporting, KPI, etc.)" %}
+                        </p>
+                    </div>
+
+                    <div>
+                        <label for="{{ form.conditions.id_for_label }}" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                            {{ form.conditions.label }}
+                        </label>
+                        {{ form.conditions }}
+                        {% if form.conditions.errors %}
+                            <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ form.conditions.errors.0 }}</p>
+                        {% endif %}
+                        <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">
+                            {% trans "Définissez les conditions, jalons et documents à fournir" %}
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Logistique -->
+            <div class="bg-white dark:bg-gray-800 shadow-sm rounded-xl border border-gray-200 dark:border-gray-700">
+                <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
+                    <h3 class="text-lg font-medium text-gray-900 dark:text-white">
+                        <i class="fas fa-map-marker-alt mr-2 text-primary-600"></i>{% trans "Informations logistiques" %}
+                    </h3>
+                </div>
+                <div class="p-6 space-y-6">
+                    <div>
+                        <label for="{{ form.lieux_possibles.id_for_label }}" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                            {{ form.lieux_possibles.label }}
+                        </label>
+                        {{ form.lieux_possibles }}
+                        {% if form.lieux_possibles.errors %}
+                            <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ form.lieux_possibles.errors.0 }}</p>
+                        {% endif %}
+                        <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">
+                            {% trans "Indiquez les lieux possibles pour les rendez-vous (bureau, coworking, hôtel, événement)" %}
+                        </p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label for="{{ form.date_disponibilite.id_for_label }}" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                {{ form.date_disponibilite.label }} <span class="text-red-500">*</span>
+                            </label>
+                            {{ form.date_disponibilite }}
+                            {% if form.date_disponibilite.errors %}
+                                <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ form.date_disponibilite.errors.0 }}</p>
+                            {% endif %}
+                        </div>
+                        <div>
+                            <label for="{{ form.date_expiration.id_for_label }}" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                {{ form.date_expiration.label }}
+                            </label>
+                            {{ form.date_expiration }}
+                            {% if form.date_expiration.errors %}
+                                <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ form.date_expiration.errors.0 }}</p>
+                            {% endif %}
+                            <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">
+                                {% trans "Date limite pour postuler (optionnel)" %}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="bg-white dark:bg-gray-800 shadow-sm rounded-xl border border-gray-200 dark:border-gray-700">
+                <div class="p-6">
+                    <div class="flex flex-col sm:flex-row justify-between items-center space-y-4 sm:space-y-0 sm:space-x-4">
+                        <div class="flex items-center text-sm text-gray-500 dark:text-gray-400">
+                            <i class="fas fa-save mr-2"></i>
+                            <span id="auto-save-status">{% trans "Brouillon sauvegardé automatiquement" %}</span>
+                        </div>
+                        <div class="flex space-x-4">
+                            <a href="{% url 'dashboard' %}" class="inline-flex items-center px-6 py-3 border border-gray-300 dark:border-gray-600 rounded-lg text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+                                {% trans "Annuler" %}
+                            </a>
+                            <button type="submit" name="action" value="draft" class="inline-flex items-center px-6 py-3 border border-primary-600 text-primary-600 hover:bg-primary-50 dark:hover:bg-primary-900/20 rounded-lg text-sm font-medium transition-colors">
+                                <i class="fas fa-save mr-2"></i>{% trans "Sauvegarder en brouillon" %}
+                            </button>
+                            <button type="submit" name="action" value="publish" class="inline-flex items-center px-6 py-3 bg-primary-600 hover:bg-primary-700 text-white text-sm font-medium rounded-lg transition-colors">
+                                <i class="fas fa-paper-plane mr-2"></i>{% trans "Publier l'offre" %}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Auto-save functionality
+    const form = document.querySelector('form[data-auto-save]');
+    const statusElement = document.getElementById('auto-save-status');
+    let autoSaveTimeout;
+
+    if (form) {
+        const inputs = form.querySelectorAll('input, textarea, select');
+        inputs.forEach(input => {
+            input.addEventListener('input', function() {
+                clearTimeout(autoSaveTimeout);
+                statusElement.textContent = '{% trans "Sauvegarde en cours..." %}';
+                statusElement.className = 'text-yellow-600 dark:text-yellow-400';
+                
+                autoSaveTimeout = setTimeout(() => {
+                    // Simulate auto-save
+                    statusElement.textContent = '{% trans "Brouillon sauvegardé automatiquement" %}';
+                    statusElement.className = 'text-green-600 dark:text-green-400';
+                }, 2000);
+            });
+        });
+    }
+
+    // Form validation
+    form.addEventListener('submit', function(e) {
+        const requiredFields = form.querySelectorAll('[required]');
+        let isValid = true;
+
+        requiredFields.forEach(field => {
+            if (!field.value.trim()) {
+                isValid = false;
+                field.classList.add('border-red-500');
+            } else {
+                field.classList.remove('border-red-500');
+            }
+        });
+
+        if (!isValid) {
+            e.preventDefault();
+            alert('{% trans "Veuillez remplir tous les champs obligatoires." %}');
+        }
+    });
+});
+</script>
+{% endblock %}

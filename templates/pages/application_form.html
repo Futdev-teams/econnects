@@ -1,0 +1,306 @@
+{% extends "base.html" %}
+{% load static %}
+{% load i18n %}
+{% load humanize %}
+
+{% block title %}E-Connect - {% trans "Postuler à l'offre" %}{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <!-- Header -->
+    <div class="bg-white dark:bg-gray-800 shadow-sm border-b border-gray-200 dark:border-gray-700">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center py-6">
+                <div>
+                    <h1 class="text-2xl font-bold text-gray-900 dark:text-white">
+                        <i class="fas fa-paper-plane mr-3 text-primary-600"></i>{% trans "Postuler à l'offre" %}
+                    </h1>
+                    <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">
+                        {% trans "Présentez votre projet et convainquez l'acteur de collaborer avec vous" %}
+                    </p>
+                </div>
+                <a href="{% url 'offer_detail' view.kwargs.offer_id %}" class="inline-flex items-center px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+                    <i class="fas fa-arrow-left mr-2"></i>{% trans "Retour à l'offre" %}
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Application Form -->
+            <div class="lg:col-span-2">
+                <form method="post" enctype="multipart/form-data" class="space-y-6">
+                    {% csrf_token %}
+                    
+                    <!-- Pitch Section -->
+                    <div class="bg-white dark:bg-gray-800 shadow-sm rounded-xl border border-gray-200 dark:border-gray-700">
+                        <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
+                            <h3 class="text-lg font-medium text-gray-900 dark:text-white">
+                                <i class="fas fa-lightbulb mr-2 text-primary-600"></i>{% trans "Votre pitch" %}
+                            </h3>
+                            <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">
+                                {% trans "Présentez votre projet, votre expérience et expliquez pourquoi vous êtes le bon candidat" %}
+                            </p>
+                        </div>
+                        <div class="p-6">
+                            <div>
+                                <label for="{{ form.pitch.id_for_label }}" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                    {{ form.pitch.label }} <span class="text-red-500">*</span>
+                                </label>
+                                {{ form.pitch }}
+                                {% if form.pitch.errors %}
+                                    <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ form.pitch.errors.0 }}</p>
+                                {% endif %}
+                                <div class="mt-2 flex justify-between items-center">
+                                    <p class="text-sm text-gray-500 dark:text-gray-400">
+                                        {% trans "Soyez précis et convaincant. Mettez en avant vos atouts." %}
+                                    </p>
+                                    <span id="pitch-counter" class="text-sm text-gray-400">0 {% trans "caractères" %}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- File Upload Section -->
+                    <div class="bg-white dark:bg-gray-800 shadow-sm rounded-xl border border-gray-200 dark:border-gray-700">
+                        <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
+                            <h3 class="text-lg font-medium text-gray-900 dark:text-white">
+                                <i class="fas fa-paperclip mr-2 text-primary-600"></i>{% trans "Pièces jointes" %}
+                            </h3>
+                            <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">
+                                {% trans "Ajoutez des documents pour appuyer votre candidature (CV, portfolio, business plan, etc.)" %}
+                            </p>
+                        </div>
+                        <div class="p-6">
+                            <div>
+                                <label for="{{ form.fichier_joint.id_for_label }}" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                    {{ form.fichier_joint.label }}
+                                </label>
+                                <div class="mt-1 flex justify-center px-6 pt-5 pb-6 border-2 border-gray-300 dark:border-gray-600 border-dashed rounded-lg hover:border-primary-400 dark:hover:border-primary-500 transition-colors">
+                                    <div class="space-y-1 text-center">
+                                        <i class="fas fa-cloud-upload-alt text-3xl text-gray-400 dark:text-gray-500"></i>
+                                        <div class="flex text-sm text-gray-600 dark:text-gray-400">
+                                            <label for="{{ form.fichier_joint.id_for_label }}" class="relative cursor-pointer bg-white dark:bg-gray-800 rounded-md font-medium text-primary-600 hover:text-primary-500 focus-within:outline-none focus-within:ring-2 focus-within:ring-offset-2 focus-within:ring-primary-500">
+                                                <span>{% trans "Télécharger un fichier" %}</span>
+                                                {{ form.fichier_joint }}
+                                            </label>
+                                            <p class="pl-1">{% trans "ou glisser-déposer" %}</p>
+                                        </div>
+                                        <p class="text-xs text-gray-500 dark:text-gray-400">
+                                            PDF, DOC, DOCX {% trans "jusqu'à" %} 10MB
+                                        </p>
+                                    </div>
+                                </div>
+                                {% if form.fichier_joint.errors %}
+                                    <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ form.fichier_joint.errors.0 }}</p>
+                                {% endif %}
+                                
+                                <!-- File Preview -->
+                                <div id="file-preview" class="mt-4 hidden">
+                                    <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-4 flex items-center">
+                                        <i class="fas fa-file text-2xl text-gray-400 mr-3"></i>
+                                        <div class="flex-1">
+                                            <p id="file-name" class="text-sm font-medium text-gray-900 dark:text-white"></p>
+                                            <p id="file-size" class="text-xs text-gray-500 dark:text-gray-400"></p>
+                                        </div>
+                                        <button type="button" onclick="removeFile()" class="text-red-500 hover:text-red-700">
+                                            <i class="fas fa-times"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tips Section -->
+                    <div class="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-xl p-6">
+                        <div class="flex">
+                            <div class="flex-shrink-0">
+                                <i class="fas fa-lightbulb text-blue-600 dark:text-blue-400 text-xl"></i>
+                            </div>
+                            <div class="ml-3">
+                                <h4 class="text-sm font-medium text-blue-800 dark:text-blue-200 mb-2">
+                                    {% trans "Conseils pour une candidature réussie" %}
+                                </h4>
+                                <ul class="text-sm text-blue-700 dark:text-blue-300 space-y-1">
+                                    <li>• {% trans "Personnalisez votre pitch en fonction de l'offre" %}</li>
+                                    <li>• {% trans "Mettez en avant vos réalisations concrètes" %}</li>
+                                    <li>• {% trans "Expliquez clairement votre valeur ajoutée" %}</li>
+                                    <li>• {% trans "Joignez des documents pertinents et professionnels" %}</li>
+                                    <li>• {% trans "Relisez-vous avant d'envoyer" %}</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Submit Actions -->
+                    <div class="flex flex-col sm:flex-row justify-end space-y-3 sm:space-y-0 sm:space-x-4">
+                        <a href="{% url 'offer_detail' view.kwargs.offer_id %}" class="inline-flex justify-center items-center px-6 py-3 border border-gray-300 dark:border-gray-600 rounded-lg text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+                            {% trans "Annuler" %}
+                        </a>
+                        <button type="submit" class="inline-flex justify-center items-center px-6 py-3 bg-primary-600 hover:bg-primary-700 text-white text-sm font-medium rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2">
+                            <i class="fas fa-paper-plane mr-2"></i>
+                            {% trans "Envoyer ma candidature" %}
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Offer Summary Sidebar -->
+            <div class="lg:col-span-1">
+                <div class="bg-white dark:bg-gray-800 shadow-sm rounded-xl border border-gray-200 dark:border-gray-700 sticky top-8">
+                    <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
+                        <h3 class="text-lg font-medium text-gray-900 dark:text-white">
+                            {% trans "Récapitulatif de l'offre" %}
+                        </h3>
+                    </div>
+                    <div class="p-6">
+                        {% with offer=offer %}
+                            <div class="space-y-4">
+                                <div>
+                                    <h4 class="font-semibold text-gray-900 dark:text-white text-lg mb-2">
+                                        {{ offer.titre }}
+                                    </h4>
+                                    <div class="flex items-center space-x-2 mb-3">
+                                        <span class="inline-flex items-center px-2 py-1 bg-primary-100 dark:bg-primary-900/30 text-primary-800 dark:text-primary-300 text-xs rounded-full font-medium">
+                                            {{ offer.get_type_offre_display }}
+                                        </span>
+                                        <span class="text-lg font-bold text-primary-600 dark:text-primary-400">
+                                            {{ offer.value_cfa|floatformat:0|intcomma }} FCFA
+                                        </span>
+                                    </div>
+                                </div>
+
+                                <div class="text-sm text-gray-600 dark:text-gray-400">
+                                    {{ offer.description|truncatewords:30 }}
+                                </div>
+
+                                <div class="border-t border-gray-200 dark:border-gray-700 pt-4 space-y-3">
+                                    <div class="flex items-center text-sm">
+                                        <i class="fas fa-user text-gray-400 w-5"></i>
+                                        <span class="ml-2 text-gray-900 dark:text-white">{{ offer.actor.username }}</span>
+                                    </div>
+                                    <div class="flex items-center text-sm">
+                                        <i class="fas fa-calendar text-gray-400 w-5"></i>
+                                        <span class="ml-2 text-gray-900 dark:text-white">
+                                            {% trans "Disponible dès" %} {{ offer.date_disponibilite|date:"d M Y" }}
+                                        </span>
+                                    </div>
+                                    {% if offer.lieux_possibles %}
+                                        <div class="flex items-start text-sm">
+                                            <i class="fas fa-map-marker-alt text-gray-400 w-5 mt-0.5"></i>
+                                            <span class="ml-2 text-gray-900 dark:text-white">{{ offer.lieux_possibles }}</span>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        {% endwith %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Character counter for pitch
+    const pitchTextarea = document.getElementById('{{ form.pitch.id_for_label }}');
+    const pitchCounter = document.getElementById('pitch-counter');
+    
+    if (pitchTextarea && pitchCounter) {
+        function updateCounter() {
+            const count = pitchTextarea.value.length;
+            pitchCounter.textContent = count + ' {% trans "caractères" %}';
+            
+            if (count > 1000) {
+                pitchCounter.classList.add('text-red-500');
+                pitchCounter.classList.remove('text-gray-400');
+            } else {
+                pitchCounter.classList.remove('text-red-500');
+                pitchCounter.classList.add('text-gray-400');
+            }
+        }
+        
+        pitchTextarea.addEventListener('input', updateCounter);
+        updateCounter(); // Initial count
+    }
+
+    // File upload handling
+    const fileInput = document.getElementById('{{ form.fichier_joint.id_for_label }}');
+    const filePreview = document.getElementById('file-preview');
+    const fileName = document.getElementById('file-name');
+    const fileSize = document.getElementById('file-size');
+
+    if (fileInput) {
+        fileInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                fileName.textContent = file.name;
+                fileSize.textContent = formatFileSize(file.size);
+                filePreview.classList.remove('hidden');
+            }
+        });
+    }
+
+    // Drag and drop functionality
+    const dropZone = document.querySelector('.border-dashed');
+    if (dropZone) {
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+            dropZone.addEventListener(eventName, preventDefaults, false);
+        });
+
+        ['dragenter', 'dragover'].forEach(eventName => {
+            dropZone.addEventListener(eventName, highlight, false);
+        });
+
+        ['dragleave', 'drop'].forEach(eventName => {
+            dropZone.addEventListener(eventName, unhighlight, false);
+        });
+
+        dropZone.addEventListener('drop', handleDrop, false);
+    }
+
+    function preventDefaults(e) {
+        e.preventDefault();
+        e.stopPropagation();
+    }
+
+    function highlight(e) {
+        dropZone.classList.add('border-primary-400', 'bg-primary-50', 'dark:bg-primary-900/10');
+    }
+
+    function unhighlight(e) {
+        dropZone.classList.remove('border-primary-400', 'bg-primary-50', 'dark:bg-primary-900/10');
+    }
+
+    function handleDrop(e) {
+        const dt = e.dataTransfer;
+        const files = dt.files;
+        
+        if (files.length > 0) {
+            fileInput.files = files;
+            const event = new Event('change', { bubbles: true });
+            fileInput.dispatchEvent(event);
+        }
+    }
+
+    function formatFileSize(bytes) {
+        if (bytes === 0) return '0 Bytes';
+        const k = 1024;
+        const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+        const i = Math.floor(Math.log(bytes) / Math.log(k));
+        return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+    }
+});
+
+function removeFile() {
+    const fileInput = document.getElementById('{{ form.fichier_joint.id_for_label }}');
+    const filePreview = document.getElementById('file-preview');
+    
+    fileInput.value = '';
+    filePreview.classList.add('hidden');
+}
+</script>
+{% endblock %}

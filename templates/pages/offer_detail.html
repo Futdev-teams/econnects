@@ -1,0 +1,315 @@
+{% extends "base.html" %}
+{% load static %}
+{% load i18n %}
+{% load humanize %}
+
+{% block title %}E-Connect - {{ offer.titre }}{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <!-- Header -->
+    <div class="bg-white dark:bg-gray-800 shadow-sm border-b border-gray-200 dark:border-gray-700">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center py-6">
+                <div class="flex items-center space-x-4">
+                    <a href="{% url 'offer_list' %}" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300">
+                        <i class="fas fa-arrow-left text-xl"></i>
+                    </a>
+                    <div>
+                        <h1 class="text-2xl font-bold text-gray-900 dark:text-white">
+                            {{ offer.titre }}
+                        </h1>
+                        <div class="flex items-center mt-1 space-x-4 text-sm text-gray-600 dark:text-gray-400">
+                            <span>
+                                <i class="fas fa-user mr-1"></i>{{ offer.actor.username }}
+                            </span>
+                            <span>
+                                <i class="fas fa-calendar mr-1"></i>{{ offer.date_publication|date:"d M Y" }}
+                            </span>
+                            <span>
+                                <i class="fas fa-eye mr-1"></i>{{ offer.views_count }} {% trans "vues" %}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-3">
+                    {% if user == offer.actor %}
+                        <a href="{% url 'offer_update' offer.pk %}" class="inline-flex items-center px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+                            <i class="fas fa-edit mr-2"></i>{% trans "Modifier" %}
+                        </a>
+                        {% if offer.statut == 'draft' %}
+                            <form method="post" action="{% url 'offer_publish' offer.pk %}" class="inline">
+                                {% csrf_token %}
+                                <button type="submit" class="inline-flex items-center px-4 py-2 bg-primary-600 hover:bg-primary-700 text-white text-sm font-medium rounded-lg transition-colors">
+                                    <i class="fas fa-paper-plane mr-2"></i>{% trans "Publier" %}
+                                </button>
+                            </form>
+                        {% endif %}
+                    {% elif user.is_entrepreneur and not has_applied %}
+                        <a href="{% url 'application_create' offer.pk %}" class="inline-flex items-center px-4 py-2 bg-primary-600 hover:bg-primary-700 text-white text-sm font-medium rounded-lg transition-colors">
+                            <i class="fas fa-paper-plane mr-2"></i>{% trans "Postuler" %}
+                        </a>
+                    {% elif has_applied %}
+                        <span class="inline-flex items-center px-4 py-2 bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300 text-sm font-medium rounded-lg">
+                            <i class="fas fa-check mr-2"></i>{% trans "Candidature envoyée" %}
+                        </span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Main Content -->
+            <div class="lg:col-span-2 space-y-6">
+                <!-- Offer Details -->
+                <div class="bg-white dark:bg-gray-800 shadow-sm rounded-xl border border-gray-200 dark:border-gray-700">
+                    <div class="p-6">
+                        <!-- Status and Type -->
+                        <div class="flex items-center justify-between mb-6">
+                            <div class="flex items-center space-x-3">
+                                <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium
+                                    {% if offer.statut == 'published' %}bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300{% endif %}
+                                    {% if offer.statut == 'draft' %}bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-300{% endif %}
+                                    {% if offer.statut == 'finalized' %}bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300{% endif %}">
+                                    <i class="fas fa-circle text-xs mr-2"></i>
+                                    {{ offer.get_statut_display }}
+                                </span>
+                                <span class="inline-flex items-center px-3 py-1 bg-primary-100 dark:bg-primary-900/30 text-primary-800 dark:text-primary-300 text-sm rounded-full font-medium">
+                                    {{ offer.get_type_offre_display }}
+                                </span>
+                            </div>
+                            <div class="text-right">
+                                <div class="text-2xl font-bold text-primary-600 dark:text-primary-400">
+                                    {{ offer.value_cfa|floatformat:0|intcomma }} FCFA
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Description -->
+                        <div class="prose dark:prose-invert max-w-none">
+                            <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+                                <i class="fas fa-info-circle mr-2 text-primary-600"></i>{% trans "Description" %}
+                            </h3>
+                            <div class="text-gray-700 dark:text-gray-300 leading-relaxed whitespace-pre-line">
+                                {{ offer.description }}
+                            </div>
+                        </div>
+
+                        <!-- Contreparties -->
+                        {% if offer.contreparties %}
+                            <div class="mt-8">
+                                <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+                                    <i class="fas fa-handshake mr-2 text-primary-600"></i>{% trans "Contreparties attendues" %}
+                                </h3>
+                                <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
+                                    <div class="text-gray-700 dark:text-gray-300 whitespace-pre-line">
+                                        {{ offer.contreparties }}
+                                    </div>
+                                </div>
+                            </div>
+                        {% endif %}
+
+                        <!-- Conditions -->
+                        {% if offer.conditions %}
+                            <div class="mt-8">
+                                <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+                                    <i class="fas fa-list-check mr-2 text-primary-600"></i>{% trans "Conditions et jalons" %}
+                                </h3>
+                                <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
+                                    <div class="text-gray-700 dark:text-gray-300 whitespace-pre-line">
+                                        {{ offer.conditions }}
+                                    </div>
+                                </div>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Actor Profile -->
+                <div class="bg-white dark:bg-gray-800 shadow-sm rounded-xl border border-gray-200 dark:border-gray-700">
+                    <div class="p-6">
+                        <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+                            <i class="fas fa-user-tie mr-2 text-primary-600"></i>{% trans "À propos de l'acteur" %}
+                        </h3>
+                        <div class="flex items-start space-x-4">
+                            <div class="flex-shrink-0">
+                                <div class="h-16 w-16 bg-gray-200 dark:bg-gray-600 rounded-full flex items-center justify-center">
+                                    {% if offer.actor.profile.photo %}
+                                        <img src="{{ offer.actor.profile.photo.url }}" alt="Profile" class="h-16 w-16 rounded-full object-cover">
+                                    {% else %}
+                                        <i class="fas fa-user text-xl text-gray-400"></i>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="flex-1">
+                                <h4 class="text-lg font-medium text-gray-900 dark:text-white">
+                                    {{ offer.actor.username }}
+                                </h4>
+                                {% if offer.actor.profile.organisation %}
+                                    <p class="text-sm text-gray-600 dark:text-gray-400 mb-2">
+                                        <i class="fas fa-building mr-1"></i>{{ offer.actor.profile.organisation }}
+                                    </p>
+                                {% endif %}
+                                {% if offer.actor.profile.bio %}
+                                    <p class="text-gray-700 dark:text-gray-300 text-sm">
+                                        {{ offer.actor.profile.bio|truncatewords:30 }}
+                                    </p>
+                                {% endif %}
+                                
+                                <!-- Rating -->
+                                <div class="flex items-center mt-3">
+                                    <div class="flex text-yellow-400 text-sm">
+                                        {% for i in "12345" %}
+                                            {% if forloop.counter <= offer.actor.profile.score_fiabilite %}
+                                                <i class="fas fa-star"></i>
+                                            {% else %}
+                                                <i class="far fa-star"></i>
+                                            {% endif %}
+                                        {% endfor %}
+                                    </div>
+                                    <span class="ml-2 text-sm text-gray-600 dark:text-gray-400">
+                                        {{ offer.actor.profile.score_fiabilite }}/5
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="lg:col-span-1 space-y-6">
+                <!-- Key Information -->
+                <div class="bg-white dark:bg-gray-800 shadow-sm rounded-xl border border-gray-200 dark:border-gray-700">
+                    <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
+                        <h3 class="text-lg font-medium text-gray-900 dark:text-white">
+                            {% trans "Informations clés" %}
+                        </h3>
+                    </div>
+                    <div class="p-6 space-y-4">
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm font-medium text-gray-600 dark:text-gray-400">{% trans "Valeur" %}</span>
+                            <span class="text-lg font-bold text-primary-600 dark:text-primary-400">
+                                {{ offer.value_cfa|floatformat:0|intcomma }} FCFA
+                            </span>
+                        </div>
+                        
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm font-medium text-gray-600 dark:text-gray-400">{% trans "Type" %}</span>
+                            <span class="text-sm text-gray-900 dark:text-white">{{ offer.get_type_offre_display }}</span>
+                        </div>
+                        
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm font-medium text-gray-600 dark:text-gray-400">{% trans "Disponible dès" %}</span>
+                            <span class="text-sm text-gray-900 dark:text-white">{{ offer.date_disponibilite|date:"d M Y" }}</span>
+                        </div>
+                        
+                        {% if offer.date_expiration %}
+                            <div class="flex justify-between items-center">
+                                <span class="text-sm font-medium text-gray-600 dark:text-gray-400">{% trans "Date limite" %}</span>
+                                <span class="text-sm text-gray-900 dark:text-white">{{ offer.date_expiration|date:"d M Y" }}</span>
+                            </div>
+                        {% endif %}
+                        
+                        {% if offer.lieux_possibles %}
+                            <div>
+                                <span class="text-sm font-medium text-gray-600 dark:text-gray-400 block mb-2">{% trans "Lieux possibles" %}</span>
+                                <span class="text-sm text-gray-900 dark:text-white">{{ offer.lieux_possibles }}</span>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Actions -->
+                {% if user.is_authenticated %}
+                    <div class="bg-white dark:bg-gray-800 shadow-sm rounded-xl border border-gray-200 dark:border-gray-700">
+                        <div class="p-6">
+                            {% if user == offer.actor %}
+                                <div class="space-y-3">
+                                    <a href="{% url 'offer_update' offer.pk %}" class="w-full inline-flex justify-center items-center px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+                                        <i class="fas fa-edit mr-2"></i>{% trans "Modifier l'offre" %}
+                                    </a>
+                                    <a href="{% url 'offer_history' offer.pk %}" class="w-full inline-flex justify-center items-center px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+                                        <i class="fas fa-history mr-2"></i>{% trans "Historique" %}
+                                    </a>
+                                    <a href="{% url 'export_offer_pdf' offer.pk %}" class="w-full inline-flex justify-center items-center px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+                                        <i class="fas fa-file-pdf mr-2"></i>{% trans "Export PDF" %}
+                                    </a>
+                                </div>
+                            {% elif user.is_entrepreneur %}
+                                {% if not has_applied %}
+                                    <a href="{% url 'application_create' offer.pk %}" class="w-full inline-flex justify-center items-center px-4 py-2 bg-primary-600 hover:bg-primary-700 text-white text-sm font-medium rounded-lg transition-colors">
+                                        <i class="fas fa-paper-plane mr-2"></i>{% trans "Postuler à cette offre" %}
+                                    </a>
+                                {% else %}
+                                    <div class="text-center">
+                                        <div class="inline-flex items-center px-4 py-2 bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300 text-sm font-medium rounded-lg">
+                                            <i class="fas fa-check mr-2"></i>{% trans "Candidature envoyée" %}
+                                        </div>
+                                        <p class="text-xs text-gray-500 dark:text-gray-400 mt-2">
+                                            {% trans "Vous avez déjà postulé à cette offre" %}
+                                        </p>
+                                    </div>
+                                {% endif %}
+                            {% endif %}
+                        </div>
+                    </div>
+                {% endif %}
+
+                <!-- Share -->
+                <div class="bg-white dark:bg-gray-800 shadow-sm rounded-xl border border-gray-200 dark:border-gray-700">
+                    <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
+                        <h3 class="text-lg font-medium text-gray-900 dark:text-white">
+                            {% trans "Partager" %}
+                        </h3>
+                    </div>
+                    <div class="p-6">
+                        <div class="flex space-x-3">
+                            <button onclick="shareOffer('twitter')" class="flex-1 inline-flex justify-center items-center px-3 py-2 bg-blue-500 hover:bg-blue-600 text-white text-sm font-medium rounded-lg transition-colors">
+                                <i class="fab fa-twitter"></i>
+                            </button>
+                            <button onclick="shareOffer('linkedin')" class="flex-1 inline-flex justify-center items-center px-3 py-2 bg-blue-700 hover:bg-blue-800 text-white text-sm font-medium rounded-lg transition-colors">
+                                <i class="fab fa-linkedin"></i>
+                            </button>
+                            <button onclick="copyLink()" class="flex-1 inline-flex justify-center items-center px-3 py-2 bg-gray-500 hover:bg-gray-600 text-white text-sm font-medium rounded-lg transition-colors">
+                                <i class="fas fa-link"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function shareOffer(platform) {
+    const url = window.location.href;
+    const title = "{{ offer.titre|escapejs }}";
+    const text = "{{ offer.description|truncatewords:20|escapejs }}";
+    
+    let shareUrl = '';
+    
+    switch(platform) {
+        case 'twitter':
+            shareUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(title)}&url=${encodeURIComponent(url)}`;
+            break;
+        case 'linkedin':
+            shareUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`;
+            break;
+    }
+    
+    if (shareUrl) {
+        window.open(shareUrl, '_blank', 'width=600,height=400');
+    }
+}
+
+function copyLink() {
+    navigator.clipboard.writeText(window.location.href).then(function() {
+        alert('{% trans "Lien copié dans le presse-papiers !" %}');
+    });
+}
+</script>
+{% endblock %}

@@ -1,0 +1,167 @@
+{% extends 'base.html' %}
+{% load i18n %}
+
+{% block title %}{% trans "Valider l'accord" %} - E-Connect{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gray-50 dark:bg-gray-900 py-8">
+    <div class="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- Header -->
+        <div class="mb-8">
+            <h1 class="text-3xl font-bold text-gray-900 dark:text-white">{% trans "Valider l'accord" %}</h1>
+            <p class="mt-2 text-gray-600 dark:text-gray-400">{% trans "Finalisez l'accord avec l'entrepreneur" %}</p>
+        </div>
+
+        <!-- Application Summary -->
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6 mb-8">
+            <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">{% trans "Résumé de la candidature" %}</h3>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <h4 class="font-medium text-gray-900 dark:text-white mb-2">{% trans "Offre" %}</h4>
+                    <p class="text-gray-600 dark:text-gray-400">{{ application.offer.titre }}</p>
+                    <p class="text-sm text-gray-500 dark:text-gray-500 mt-1">
+                        {% trans "Valeur initiale" %}: {{ application.offer.value_cfa|floatformat:0 }} FCFA
+                    </p>
+                </div>
+                
+                <div>
+                    <h4 class="font-medium text-gray-900 dark:text-white mb-2">{% trans "Entrepreneur" %}</h4>
+                    <p class="text-gray-600 dark:text-gray-400">{{ application.entrepreneur.email }}</p>
+                    <p class="text-sm text-gray-500 dark:text-gray-500 mt-1">
+                        {% trans "Organisation" %}: {{ application.entrepreneur.profile.organisation|default:"Non spécifiée" }}
+                    </p>
+                </div>
+            </div>
+
+            <div class="mt-6">
+                <h4 class="font-medium text-gray-900 dark:text-white mb-2">{% trans "Pitch de l'entrepreneur" %}</h4>
+                <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
+                    <p class="text-gray-700 dark:text-gray-300">{{ application.pitch }}</p>
+                </div>
+            </div>
+
+            {% if application.meeting %}
+            <div class="mt-6">
+                <h4 class="font-medium text-gray-900 dark:text-white mb-2">{% trans "Rendez-vous" %}</h4>
+                <div class="flex items-center text-gray-600 dark:text-gray-400">
+                    <i class="fas fa-calendar mr-2"></i>
+                    <span>{{ application.meeting.date|date:"d/m/Y" }} à {{ application.meeting.heure|time:"H:i" }}</span>
+                    <span class="mx-2">•</span>
+                    <i class="fas fa-map-marker-alt mr-2"></i>
+                    <span>{{ application.meeting.lieu }}</span>
+                </div>
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium mt-2
+                    {% if application.meeting.statut == 'completed' %}bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200
+                    {% elif application.meeting.statut == 'confirmed' %}bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200
+                    {% else %}bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200{% endif %}">
+                    {{ application.meeting.get_statut_display }}
+                </span>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Validation Form -->
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
+            <form method="post" enctype="multipart/form-data" class="space-y-6">
+                {% csrf_token %}
+                
+                <!-- Valeur finale -->
+                <div>
+                    <label for="{{ form.valeur_finale.id_for_label }}" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                        {{ form.valeur_finale.label }}
+                    </label>
+                    {{ form.valeur_finale }}
+                    {% if form.valeur_finale.errors %}
+                        <div class="mt-1 text-sm text-red-600 dark:text-red-400">
+                            {{ form.valeur_finale.errors.0 }}
+                        </div>
+                    {% endif %}
+                    <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+                        {% trans "Montant final négocié avec l'entrepreneur" %}
+                    </p>
+                </div>
+
+                <!-- Commentaires -->
+                <div>
+                    <label for="{{ form.commentaires.id_for_label }}" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                        {{ form.commentaires.label }}
+                    </label>
+                    {{ form.commentaires }}
+                    {% if form.commentaires.errors %}
+                        <div class="mt-1 text-sm text-red-600 dark:text-red-400">
+                            {{ form.commentaires.errors.0 }}
+                        </div>
+                    {% endif %}
+                    <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+                        {% trans "Détails de l'accord, conditions spéciales, etc." %}
+                    </p>
+                </div>
+
+                <!-- Documents -->
+                <div>
+                    <label for="{{ form.documents.id_for_label }}" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                        {{ form.documents.label }}
+                    </label>
+                    {{ form.documents }}
+                    {% if form.documents.errors %}
+                        <div class="mt-1 text-sm text-red-600 dark:text-red-400">
+                            {{ form.documents.errors.0 }}
+                        </div>
+                    {% endif %}
+                    <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+                        {% trans "Contrat, accord signé ou autres documents officiels" %}
+                    </p>
+                </div>
+
+                <!-- Warning Box -->
+                <div class="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg p-4">
+                    <div class="flex">
+                        <div class="flex-shrink-0">
+                            <i class="fas fa-exclamation-triangle text-yellow-400"></i>
+                        </div>
+                        <div class="ml-3">
+                            <h3 class="text-sm font-medium text-yellow-800 dark:text-yellow-200">{% trans "Attention" %}</h3>
+                            <div class="mt-2 text-sm text-yellow-700 dark:text-yellow-300">
+                                <p>{% trans "En validant cet accord, vous confirmez que :" %}</p>
+                                <ul class="list-disc list-inside mt-2 space-y-1">
+                                    <li>{% trans "Les termes ont été négociés et acceptés par les deux parties" %}</li>
+                                    <li>{% trans "L'offre sera marquée comme finalisée et ne pourra plus être modifiée" %}</li>
+                                    <li>{% trans "Cette action est irréversible" %}</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Actions -->
+                <div class="flex gap-4 pt-6">
+                    <button type="submit" 
+                            class="flex-1 px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors font-medium">
+                        <i class="fas fa-check-circle mr-2"></i>{% trans "Valider l'accord" %}
+                    </button>
+                    <a href="{% url 'application_detail' application.pk %}" 
+                       class="px-6 py-3 bg-gray-200 dark:bg-gray-600 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-300 dark:hover:bg-gray-500 transition-colors font-medium">
+                        {% trans "Annuler" %}
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Custom styles for form fields */
+input[type="number"], textarea, input[type="file"] {
+    @apply w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 dark:bg-gray-700 dark:text-white;
+}
+
+textarea {
+    @apply h-32 resize-vertical;
+}
+
+input[type="file"] {
+    @apply file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 dark:file:bg-blue-900 dark:file:text-blue-200;
+}
+</style>
+{% endblock %}

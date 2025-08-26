@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% load static %}
+{% load i18n %}
+{% load humanize %}
+
+{% block title %}E-Connect – {% trans "Historique de l'offre" %}{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+  <!-- Header -->
+  <div class="bg-white dark:bg-gray-800 shadow-sm border-b border-gray-200 dark:border-gray-700">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex justify-between items-center py-6">
+        <div>
+          <h1 class="text-2xl font-bold text-gray-900 dark:text-white">
+            <i class="fas fa-history mr-3 text-primary-600"></i>{% trans "Historique de l'offre" %}
+          </h1>
+          <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">
+            {{ offer.titre }}
+          </p>
+        </div>
+        <a href="{% url 'offer_detail' offer.pk %}" class="inline-flex items-center px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+          <i class="fas fa-arrow-left mr-2"></i>{% trans "Retour à l'offre" %}
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <!-- Offre Card -->
+    <div class="bg-white dark:bg-gray-800 shadow-sm rounded-xl border border-gray-200 dark:border-gray-700 mb-8">
+      <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
+        <h2 class="text-lg font-semibold text-gray-900 dark:text-white">{{ offer.titre }}</h2>
+      </div>
+      <div class="p-6 space-y-3 text-sm">
+        <p><strong class="text-gray-700 dark:text-gray-300">{% trans "Type :" %}</strong> {{ offer.get_type_offre_display }}</p>
+        <p><strong class="text-gray-700 dark:text-gray-300">{% trans "Valeur :" %}</strong> {{ offer.value_cfa|floatformat:0|intcomma }} FCFA</p>
+        <p><strong class="text-gray-700 dark:text-gray-300">{% trans "Publiée le :" %}</strong> {{ offer.date_publication|date:"d M Y" }}</p>
+      </div>
+    </div>
+
+    <!-- Timeline -->
+    <div class="bg-white dark:bg-gray-800 shadow-sm rounded-xl border border-gray-200 dark:border-gray-700">
+      <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
+        <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
+          <i class="fas fa-stream mr-2 text-primary-600"></i>{% trans "Chronologie des événements" %}
+        </h3>
+      </div>
+      <div class="p-6">
+        <ol class="relative border-l border-gray-200 dark:border-gray-700 ml-3">
+
+          <!-- Création de l'offre -->
+          <li class="mb-10 ml-6">
+            <span class="absolute flex items-center justify-center w-8 h-8 bg-blue-200 dark:bg-blue-900 rounded-full -left-4 ring-4 ring-white dark:ring-gray-800">
+              <i class="fas fa-plus text-blue-800 dark:text-blue-300 text-sm"></i>
+            </span>
+            <div class="p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
+              <h4 class="font-semibold text-gray-900 dark:text-white">{% trans "Offre créée" %}</h4>
+              <p class="text-sm text-gray-600 dark:text-gray-400">
+                {% blocktrans with actor=offer.actor.username %}{{ actor }} a créé cette offre.{% endblocktrans %}
+              </p>
+              <time class="text-xs text-gray-500 dark:text-gray-500">{{ offer.date_publication|date:"d M Y à H:i" }}</time>
+            </div>
+          </li>
+
+          <!-- Modifications (s'il y en a) -->
+          {% if offer.date_modification != offer.date_publication %}
+            <li class="mb-10 ml-6">
+              <span class="absolute flex items-center justify-center w-8 h-8 bg-yellow-200 dark:bg-yellow-900 rounded-full -left-4 ring-4 ring-white dark:ring-gray-800">
+                <i class="fas fa-pen text-yellow-800 dark:text-yellow-300 text-sm"></i>
+              </span>
+              <div class="p-4 bg-yellow-50 dark:bg-yellow-900/20 rounded-lg">
+                <h4 class="font-semibold text-gray-900 dark:text-white">{% trans "Offre modifiée" %}</h4>
+                <p class="text-sm text-gray-600 dark:text-gray-400">
+                  {% trans "Les informations de l'offre ont été mises à jour." %}
+                </p>
+                <time class="text-xs text-gray-500 dark:text-gray-500">{{ offer.date_modification|date:"d M Y à H:i" }}</time>
+              </div>
+            </li>
+          {% endif %}
+
+          <!-- Candidatures -->
+          {% for app in offer.applications.all %}
+            <li class="mb-10 ml-6">
+              <span class="absolute flex items-center justify-center w-8 h-8 bg-green-200 dark:bg-green-900 rounded-full -left-4 ring-4 ring-white dark:ring-gray-800">
+                <i class="fas fa-paper-plane text-green-800 dark:text-green-300 text-sm"></i>
+              </span>
+              <div class="p-4 bg-green-50 dark:bg-green-900/20 rounded-lg">
+                <h4 class="font-semibold text-gray-900 dark:text-white">{% trans "Candidature reçue" %}</h4>
+                <p class="text-sm text-gray-600 dark:text-gray-400">
+                  {{ app.entrepreneur.username }} – {{ app.pitch|truncatewords:15 }}
+                </p>
+                <time class="text-xs text-gray-500 dark:text-gray-500">{{ app.date_soumission|date:"d M Y à H:i" }}</time>
+              </div>
+            </li>
+          {% empty %}
+            <li class="ml-6">
+              <span class="absolute flex items-center justify-center w-8 h-8 bg-gray-200 dark:bg-gray-600 rounded-full -left-4 ring-4 ring-white dark:ring-gray-800">
+                <i class="fas fa-minus text-gray-500 dark:text-gray-300 text-sm"></i>
+              </span>
+              <div class="p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                <p class="text-sm text-gray-600 dark:text-gray-400">{% trans "Aucune candidature pour le moment." %}</p>
+              </div>
+            </li>
+          {% endfor %}
+
+        </ol>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

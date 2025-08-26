@@ -1,0 +1,507 @@
+# English translations for E-Connect
+# Copyright (C) 2024
+# This file is distributed under the same license as the E-Connect package.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: E-Connect 1.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2024-01-01 12:00+0000\n"
+"PO-Revision-Date: 2024-01-01 12:00+0000\n"
+"Last-Translator: E-Connect Team\n"
+"Language-Team: English\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+# Common terms
+msgid "Email"
+msgstr "Email"
+
+msgid "Password"
+msgstr "Password"
+
+msgid "Login"
+msgstr "Login"
+
+msgid "Register"
+msgstr "Register"
+
+msgid "Logout"
+msgstr "Logout"
+
+msgid "Dashboard"
+msgstr "Dashboard"
+
+msgid "Profile"
+msgstr "Profile"
+
+msgid "Settings"
+msgstr "Settings"
+
+msgid "Notifications"
+msgstr "Notifications"
+
+# User types
+msgid "Est acteur"
+msgstr "Is Actor"
+
+msgid "Est entrepreneur"
+msgstr "Is Entrepreneur"
+
+msgid "Téléphone"
+msgstr "Phone"
+
+msgid "Utilisateur"
+msgstr "User"
+
+msgid "Utilisateurs"
+msgstr "Users"
+
+# Profile
+msgid "Profil utilisateur"
+msgstr "User Profile"
+
+msgid "Profils utilisateurs"
+msgstr "User Profiles"
+
+msgid "Organisation"
+msgstr "Organization"
+
+msgid "Secteur"
+msgstr "Sector"
+
+msgid "Localisation"
+msgstr "Location"
+
+msgid "Biographie"
+msgstr "Biography"
+
+msgid "Photo"
+msgstr "Photo"
+
+msgid "Site web"
+msgstr "Website"
+
+msgid "LinkedIn"
+msgstr "LinkedIn"
+
+# Offers
+msgid "Offre"
+msgstr "Offer"
+
+msgid "Offres"
+msgstr "Offers"
+
+msgid "Titre"
+msgstr "Title"
+
+msgid "Description"
+msgstr "Description"
+
+msgid "Type d'offre"
+msgstr "Offer Type"
+
+msgid "Valeur en FCFA"
+msgstr "Value in FCFA"
+
+msgid "Contreparties"
+msgstr "Counterparts"
+
+msgid "Conditions"
+msgstr "Conditions"
+
+msgid "Lieux possibles"
+msgstr "Possible Locations"
+
+msgid "Date de disponibilité"
+msgstr "Availability Date"
+
+msgid "Date d'expiration"
+msgstr "Expiration Date"
+
+msgid "Statut"
+msgstr "Status"
+
+# Offer types
+msgid "Cash"
+msgstr "Cash"
+
+msgid "Service"
+msgstr "Service"
+
+msgid "Matériel"
+msgstr "Material"
+
+msgid "Equity"
+msgstr "Equity"
+
+msgid "Revenue Share"
+msgstr "Revenue Share"
+
+# Offer statuses
+msgid "Brouillon"
+msgstr "Draft"
+
+msgid "Publiée"
+msgstr "Published"
+
+msgid "Finalisée"
+msgstr "Finalized"
+
+msgid "Archivée"
+msgstr "Archived"
+
+# Applications
+msgid "Candidature"
+msgstr "Application"
+
+msgid "Candidatures"
+msgstr "Applications"
+
+msgid "Pitch"
+msgstr "Pitch"
+
+msgid "Fichier joint"
+msgstr "Attached File"
+
+msgid "Commentaire de l'acteur"
+msgstr "Actor's Comment"
+
+# Application statuses
+msgid "Soumise"
+msgstr "Submitted"
+
+msgid "En cours d'examen"
+msgstr "Under Review"
+
+msgid "Acceptée"
+msgstr "Accepted"
+
+msgid "Refusée"
+msgstr "Rejected"
+
+# Meetings
+msgid "Rendez-vous"
+msgstr "Meeting"
+
+msgid "Date"
+msgstr "Date"
+
+msgid "Heure"
+msgstr "Time"
+
+msgid "Lieu"
+msgstr "Location"
+
+# Meeting statuses
+msgid "Proposé"
+msgstr "Proposed"
+
+msgid "Confirmé"
+msgstr "Confirmed"
+
+msgid "Terminé"
+msgstr "Completed"
+
+msgid "Annulé"
+msgstr "Cancelled"
+
+msgid "Expiré"
+msgstr "Expired"
+
+# Validations
+msgid "Validation"
+msgstr "Validation"
+
+msgid "Validations"
+msgstr "Validations"
+
+msgid "Valeur finale"
+msgstr "Final Value"
+
+msgid "Commentaires"
+msgstr "Comments"
+
+msgid "Documents"
+msgstr "Documents"
+
+# Ratings
+msgid "Évaluation"
+msgstr "Rating"
+
+msgid "Évaluations"
+msgstr "Ratings"
+
+msgid "Score"
+msgstr "Score"
+
+msgid "Commentaire"
+msgstr "Comment"
+
+# Notifications
+msgid "Notification"
+msgstr "Notification"
+
+# Actions
+msgid "Créer"
+msgstr "Create"
+
+msgid "Modifier"
+msgstr "Edit"
+
+msgid "Supprimer"
+msgstr "Delete"
+
+msgid "Publier"
+msgstr "Publish"
+
+msgid "Accepter"
+msgstr "Accept"
+
+msgid "Refuser"
+msgstr "Reject"
+
+msgid "Confirmer"
+msgstr "Confirm"
+
+msgid "Annuler"
+msgstr "Cancel"
+
+msgid "Valider"
+msgstr "Validate"
+
+msgid "Évaluer"
+msgstr "Rate"
+
+# Messages
+msgid "Connexion réussie !"
+msgstr "Login successful!"
+
+msgid "Inscription réussie ! Bienvenue sur E-Connect."
+msgstr "Registration successful! Welcome to E-Connect."
+
+msgid "Vous avez été déconnecté avec succès."
+msgstr "You have been successfully logged out."
+
+msgid "Profil mis à jour avec succès !"
+msgstr "Profile updated successfully!"
+
+msgid "Offre créée avec succès !"
+msgstr "Offer created successfully!"
+
+msgid "Offre modifiée avec succès !"
+msgstr "Offer updated successfully!"
+
+msgid "Offre supprimée avec succès !"
+msgstr "Offer deleted successfully!"
+
+msgid "Offre publiée avec succès !"
+msgstr "Offer published successfully!"
+
+msgid "Candidature soumise avec succès !"
+msgstr "Application submitted successfully!"
+
+msgid "Candidature acceptée avec succès !"
+msgstr "Application accepted successfully!"
+
+msgid "Candidature refusée."
+msgstr "Application rejected."
+
+msgid "Rendez-vous proposé avec succès !"
+msgstr "Meeting proposed successfully!"
+
+msgid "Rendez-vous confirmé avec succès !"
+msgstr "Meeting confirmed successfully!"
+
+msgid "Rendez-vous annulé."
+msgstr "Meeting cancelled."
+
+msgid "Accord validé avec succès !"
+msgstr "Agreement validated successfully!"
+
+msgid "Évaluation soumise avec succès !"
+msgstr "Rating submitted successfully!"
+
+# Error messages
+msgid "Page non trouvée"
+msgstr "Page Not Found"
+
+msgid "Erreur serveur"
+msgstr "Server Error"
+
+msgid "Accès refusé"
+msgstr "Access Denied"
+
+msgid "Requête incorrecte"
+msgstr "Bad Request"
+
+# Search and filters
+msgid "Rechercher des offres"
+msgstr "Search Offers"
+
+msgid "Filtrer les offres"
+msgstr "Filter Offers"
+
+msgid "Rechercher"
+msgstr "Search"
+
+msgid "Filtres"
+msgstr "Filters"
+
+msgid "Tous les types"
+msgstr "All Types"
+
+msgid "Appliquer les filtres"
+msgstr "Apply Filters"
+
+msgid "Réinitialiser"
+msgstr "Reset"
+
+# Dashboard
+msgid "Tableau de bord administrateur"
+msgstr "Administrator Dashboard"
+
+msgid "Vue d'ensemble de la plateforme E-Connect"
+msgstr "E-Connect Platform Overview"
+
+msgid "Utilisateurs totaux"
+msgstr "Total Users"
+
+msgid "acteurs"
+msgstr "actors"
+
+msgid "entrepreneurs"
+msgstr "entrepreneurs"
+
+msgid "Offres totales"
+msgstr "Total Offers"
+
+msgid "publiées"
+msgstr "published"
+
+msgid "finalisées"
+msgstr "finalized"
+
+msgid "Total soumises"
+msgstr "Total Submitted"
+
+msgid "Accords finalisés"
+msgstr "Finalized Agreements"
+
+msgid "Valeur totale"
+msgstr "Total Value"
+
+msgid "Valeur cumulée de toutes les offres"
+msgstr "Cumulative value of all offers"
+
+msgid "Valeur distribuée"
+msgstr "Distributed Value"
+
+msgid "Valeur des accords finalisés"
+msgstr "Value of finalized agreements"
+
+msgid "Taux de conversion"
+msgstr "Conversion Rate"
+
+msgid "Répartition des offres par type"
+msgstr "Offers Distribution by Type"
+
+msgid "Statut des candidatures"
+msgstr "Applications Status"
+
+msgid "Actions rapides"
+msgstr "Quick Actions"
+
+msgid "Exporter CSV"
+msgstr "Export CSV"
+
+msgid "Télécharger les données"
+msgstr "Download Data"
+
+msgid "Administration Django"
+msgstr "Django Administration"
+
+msgid "Gestion avancée"
+msgstr "Advanced Management"
+
+msgid "Voir toutes les offres"
+msgstr "View All Offers"
+
+msgid "Vue utilisateur"
+msgstr "User View"
+
+# Rating form
+msgid "Évaluer la collaboration"
+msgstr "Rate Collaboration"
+
+msgid "Partagez votre expérience pour aider la communauté"
+msgstr "Share your experience to help the community"
+
+msgid "Collaboration concernée"
+msgstr "Related Collaboration"
+
+msgid "Acteur"
+msgstr "Actor"
+
+msgid "Entrepreneur"
+msgstr "Entrepreneur"
+
+msgid "Non spécifiée"
+msgstr "Not specified"
+
+msgid "Valeur"
+msgstr "Value"
+
+msgid "Accord validé le"
+msgstr "Agreement validated on"
+
+msgid "Note globale"
+msgstr "Overall Rating"
+
+msgid "Très insatisfaisant"
+msgstr "Very Unsatisfactory"
+
+msgid "Insatisfaisant"
+msgstr "Unsatisfactory"
+
+msgid "Correct"
+msgstr "Fair"
+
+msgid "Satisfaisant"
+msgstr "Satisfactory"
+
+msgid "Excellent"
+msgstr "Excellent"
+
+msgid "Décrivez votre expérience : communication, respect des délais, qualité du travail, etc."
+msgstr "Describe your experience: communication, meeting deadlines, work quality, etc."
+
+msgid "Critères d'évaluation suggérés"
+msgstr "Suggested Evaluation Criteria"
+
+msgid "Communication"
+msgstr "Communication"
+
+msgid "Respect des délais"
+msgstr "Meeting Deadlines"
+
+msgid "Qualité du travail"
+msgstr "Work Quality"
+
+msgid "Professionnalisme"
+msgstr "Professionalism"
+
+msgid "Publier l'évaluation"
+msgstr "Publish Rating"
+
+msgid "À propos des évaluations"
+msgstr "About Ratings"
+
+msgid "Vos évaluations aident à maintenir la qualité de la plateforme et à guider les futurs collaborateurs."
+msgstr "Your ratings help maintain platform quality and guide future collaborators."
+
+msgid "Soyez honnête et constructif dans vos commentaires."
+msgstr "Be honest and constructive in your comments."

@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% load i18n %}
+
+{% block title %}{% trans "Accès refusé" %} - E-Connect{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-md w-full text-center">
+        <!-- Error Icon -->
+        <div class="mb-8">
+            <div class="mx-auto w-24 h-24 bg-yellow-100 dark:bg-yellow-900/20 rounded-full flex items-center justify-center">
+                <i class="fas fa-lock text-4xl text-yellow-600 dark:text-yellow-400"></i>
+            </div>
+        </div>
+
+        <!-- Error Code -->
+        <h1 class="text-6xl font-bold text-gray-900 dark:text-white mb-4">403</h1>
+        
+        <!-- Error Message -->
+        <h2 class="text-2xl font-semibold text-gray-900 dark:text-white mb-4">
+            {% trans "Accès refusé" %}
+        </h2>
+        
+        <p class="text-gray-600 dark:text-gray-400 mb-8">
+            {% trans "Vous n'avez pas les permissions nécessaires pour accéder à cette page." %}
+        </p>
+
+        <!-- Actions -->
+        <div class="space-y-4">
+            {% if user.is_authenticated %}
+            <a href="{% url 'dashboard' %}" 
+               class="inline-flex items-center px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-medium">
+                <i class="fas fa-tachometer-alt mr-2"></i>
+                {% trans "Retour au tableau de bord" %}
+            </a>
+            {% else %}
+            <a href="{% url 'auth_combined' %}" 
+               class="inline-flex items-center px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-medium">
+                <i class="fas fa-sign-in-alt mr-2"></i>
+                {% trans "Se connecter" %}
+            </a>
+            {% endif %}
+            
+            <div class="flex justify-center space-x-4">
+                <a href="{% url 'home' %}" 
+                   class="text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 font-medium">
+                    {% trans "Accueil" %}
+                </a>
+                <span class="text-gray-300 dark:text-gray-600">|</span>
+                <a href="{% url 'offer_list' %}" 
+                   class="text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 font-medium">
+                    {% trans "Voir les offres" %}
+                </a>
+            </div>
+        </div>
+
+        <!-- Help -->
+        <div class="mt-8 p-4 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
+            <div class="flex items-start">
+                <div class="flex-shrink-0">
+                    <i class="fas fa-info-circle text-blue-400"></i>
+                </div>
+                <div class="ml-3 text-left">
+                    <h3 class="text-sm font-medium text-blue-800 dark:text-blue-200">
+                        {% trans "Besoin d'aide ?" %}
+                    </h3>
+                    <div class="mt-2 text-sm text-blue-700 dark:text-blue-300">
+                        <p>{% trans "Si vous pensez que c'est une erreur, contactez l'administrateur ou vérifiez que vous êtes connecté avec le bon compte." %}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

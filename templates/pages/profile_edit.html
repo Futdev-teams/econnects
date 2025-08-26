@@ -1,0 +1,191 @@
+{% extends "base.html" %}
+{% load static %}
+{% load i18n %}
+
+{% block title %}E-Connect - {% trans "Modifier le profil" %}{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <!-- Header -->
+    <div class="bg-white dark:bg-gray-800 shadow-sm border-b border-gray-200 dark:border-gray-700">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center py-6">
+                <div>
+                    <h1 class="text-2xl font-bold text-gray-900 dark:text-white">
+                        <i class="fas fa-edit mr-3 text-primary-600"></i>{% trans "Modifier le profil" %}
+                    </h1>
+                    <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">
+                        {% trans "Mettez à jour vos informations personnelles et professionnelles" %}
+                    </p>
+                </div>
+                <a href="{% url 'profile' %}" class="inline-flex items-center px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+                    <i class="fas fa-arrow-left mr-2"></i>{% trans "Retour" %}
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <form method="post" enctype="multipart/form-data" class="space-y-8">
+            {% csrf_token %}
+            
+            <!-- Photo de profil -->
+            <div class="bg-white dark:bg-gray-800 shadow-sm rounded-xl border border-gray-200 dark:border-gray-700">
+                <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
+                    <h3 class="text-lg font-medium text-gray-900 dark:text-white">
+                        <i class="fas fa-camera mr-2 text-primary-600"></i>{% trans "Photo de profil" %}
+                    </h3>
+                </div>
+                <div class="p-6">
+                    <div class="flex items-center space-x-6">
+                        <div class="shrink-0">
+                            <div class="h-20 w-20 rounded-full bg-gray-200 dark:bg-gray-600 flex items-center justify-center overflow-hidden">
+                                {% if form.instance.photo %}
+                                    <img id="photo-preview" src="{{ form.instance.photo.url }}" alt="Profile" class="h-20 w-20 rounded-full object-cover">
+                                {% else %}
+                                    <i id="photo-icon" class="fas fa-user text-2xl text-gray-400"></i>
+                                    <img id="photo-preview" class="h-20 w-20 rounded-full object-cover hidden" alt="Preview">
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="flex-1">
+                            <label for="{{ form.photo.id_for_label }}" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                {{ form.photo.label }}
+                            </label>
+                            {{ form.photo }}
+                            {% if form.photo.errors %}
+                                <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ form.photo.errors.0 }}</p>
+                            {% endif %}
+                            <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">
+                                {% trans "JPG, GIF ou PNG. 2MB max." %}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Informations personnelles -->
+            <div class="bg-white dark:bg-gray-800 shadow-sm rounded-xl border border-gray-200 dark:border-gray-700">
+                <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
+                    <h3 class="text-lg font-medium text-gray-900 dark:text-white">
+                        <i class="fas fa-user mr-2 text-primary-600"></i>{% trans "Informations personnelles" %}
+                    </h3>
+                </div>
+                <div class="p-6 space-y-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label for="{{ form.organisation.id_for_label }}" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                {{ form.organisation.label }}
+                            </label>
+                            {{ form.organisation }}
+                            {% if form.organisation.errors %}
+                                <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ form.organisation.errors.0 }}</p>
+                            {% endif %}
+                        </div>
+                        <div>
+                            <label for="{{ form.secteur.id_for_label }}" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                {{ form.secteur.label }}
+                            </label>
+                            {{ form.secteur }}
+                            {% if form.secteur.errors %}
+                                <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ form.secteur.errors.0 }}</p>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="{{ form.localisation.id_for_label }}" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                            {{ form.localisation.label }}
+                        </label>
+                        {{ form.localisation }}
+                        {% if form.localisation.errors %}
+                            <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ form.localisation.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+
+                    <div>
+                        <label for="{{ form.bio.id_for_label }}" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                            {{ form.bio.label }}
+                        </label>
+                        {{ form.bio }}
+                        {% if form.bio.errors %}
+                            <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ form.bio.errors.0 }}</p>
+                        {% endif %}
+                        <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">
+                            {% trans "Décrivez-vous en quelques mots. Cette information sera visible sur votre profil public." %}
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Liens professionnels -->
+            <div class="bg-white dark:bg-gray-800 shadow-sm rounded-xl border border-gray-200 dark:border-gray-700">
+                <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
+                    <h3 class="text-lg font-medium text-gray-900 dark:text-white">
+                        <i class="fas fa-link mr-2 text-primary-600"></i>{% trans "Liens professionnels" %}
+                    </h3>
+                </div>
+                <div class="p-6 space-y-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label for="{{ form.website.id_for_label }}" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                <i class="fas fa-globe mr-1"></i>{{ form.website.label }}
+                            </label>
+                            {{ form.website }}
+                            {% if form.website.errors %}
+                                <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ form.website.errors.0 }}</p>
+                            {% endif %}
+                        </div>
+                        <div>
+                            <label for="{{ form.linkedin.id_for_label }}" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                <i class="fab fa-linkedin mr-1"></i>{{ form.linkedin.label }}
+                            </label>
+                            {{ form.linkedin }}
+                            {% if form.linkedin.errors %}
+                                <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ form.linkedin.errors.0 }}</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="flex justify-end space-x-4">
+                <a href="{% url 'profile' %}" class="inline-flex items-center px-6 py-3 border border-gray-300 dark:border-gray-600 rounded-lg text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+                    {% trans "Annuler" %}
+                </a>
+                <button type="submit" class="inline-flex items-center px-6 py-3 bg-primary-600 hover:bg-primary-700 text-white text-sm font-medium rounded-lg transition-colors">
+                    <i class="fas fa-save mr-2"></i>{% trans "Enregistrer les modifications" %}
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const photoInput = document.getElementById('{{ form.photo.id_for_label }}');
+    const photoPreview = document.getElementById('photo-preview');
+    const photoIcon = document.getElementById('photo-icon');
+
+    if (photoInput) {
+        photoInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    if (photoPreview) {
+                        photoPreview.src = e.target.result;
+                        photoPreview.classList.remove('hidden');
+                    }
+                    if (photoIcon) {
+                        photoIcon.classList.add('hidden');
+                    }
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

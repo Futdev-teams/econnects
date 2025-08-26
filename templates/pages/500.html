@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% load i18n %}
+
+{% block title %}{% trans "Erreur serveur" %} - E-Connect{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-md w-full text-center">
+        <!-- Error Icon -->
+        <div class="mb-8">
+            <div class="mx-auto w-24 h-24 bg-red-100 dark:bg-red-900/20 rounded-full flex items-center justify-center">
+                <i class="fas fa-server text-4xl text-red-600 dark:text-red-400"></i>
+            </div>
+        </div>
+
+        <!-- Error Code -->
+        <h1 class="text-6xl font-bold text-gray-900 dark:text-white mb-4">500</h1>
+        
+        <!-- Error Message -->
+        <h2 class="text-2xl font-semibold text-gray-900 dark:text-white mb-4">
+            {% trans "Erreur serveur" %}
+        </h2>
+        
+        <p class="text-gray-600 dark:text-gray-400 mb-8">
+            {% trans "Une erreur interne s'est produite. Nos équipes ont été notifiées et travaillent à résoudre le problème." %}
+        </p>
+
+        <!-- Actions -->
+        <div class="space-y-4">
+            <button onclick="window.location.reload()" 
+                    class="inline-flex items-center px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-medium">
+                <i class="fas fa-redo mr-2"></i>
+                {% trans "Réessayer" %}
+            </button>
+            
+            <div class="flex justify-center space-x-4">
+                <a href="{% url 'home' %}" 
+                   class="text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 font-medium">
+                    {% trans "Retour à l'accueil" %}
+                </a>
+                <span class="text-gray-300 dark:text-gray-600">|</span>
+                <a href="mailto:support@e-connect.com" 
+                   class="text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 font-medium">
+                    {% trans "Contacter le support" %}
+                </a>
+            </div>
+        </div>
+
+        <!-- Additional Info -->
+        <div class="mt-8 p-4 bg-gray-100 dark:bg-gray-800 rounded-lg">
+            <p class="text-sm text-gray-600 dark:text-gray-400">
+                {% trans "Si le problème persiste, veuillez nous contacter avec les détails suivants :" %}
+            </p>
+            <div class="mt-2 text-xs text-gray-500 dark:text-gray-500 font-mono">
+                {% trans "Heure" %}: {{ request.timestamp|default:"N/A" }}<br>
+                {% trans "URL" %}: {{ request.get_full_path|default:"N/A" }}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

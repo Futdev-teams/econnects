@@ -1,0 +1,511 @@
+{% extends 'base.html' %}
+{% load i18n %}
+
+{% block title %}{% trans "Tableau de bord" %} - E-Connect{% endblock %}
+
+{% block extra_head %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gray-50 dark:bg-gray-900 py-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- Header -->
+        <div class="mb-8">
+            <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
+                {% trans "Tableau de bord" %}
+            </h1>
+            <p class="mt-2 text-gray-600 dark:text-gray-400">
+                {% if user.is_actor %}
+                    {% trans "Gérez vos offres et suivez vos candidatures" %}
+                {% else %}
+                    {% trans "Découvrez les opportunités et suivez vos candidatures" %}
+                {% endif %}
+            </p>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+            {% if user.is_actor %}
+            <!-- Actor Stats -->
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <div class="w-12 h-12 bg-blue-100 dark:bg-blue-900 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-handshake text-blue-600 dark:text-blue-400 text-xl"></i>
+                        </div>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-sm font-medium text-gray-600 dark:text-gray-400">{% trans "Mes offres" %}</p>
+                        <p class="text-2xl font-bold text-gray-900 dark:text-white">{{ offres.count }}</p>
+                        <p class="text-xs text-gray-500 dark:text-gray-400">{{ offres_count }} {% trans "publiées" %}</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <div class="w-12 h-12 bg-green-100 dark:bg-green-900 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-paper-plane text-green-600 dark:text-green-400 text-xl"></i>
+                        </div>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-sm font-medium text-gray-600 dark:text-gray-400">{% trans "Candidatures reçues" %}</p>
+                        <p class="text-2xl font-bold text-gray-900 dark:text-white">{{ applications.count }}</p>
+                        <p class="text-xs text-gray-500 dark:text-gray-400">{% trans "Total" %}</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <div class="w-12 h-12 bg-purple-100 dark:bg-purple-900 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-check-circle text-purple-600 dark:text-purple-400 text-xl"></i>
+                        </div>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-sm font-medium text-gray-600 dark:text-gray-400">{% trans "Matches" %}</p>
+                        <p class="text-2xl font-bold text-gray-900 dark:text-white">{{ matches_count }}</p>
+                        <p class="text-xs text-gray-500 dark:text-gray-400">{% trans "Acceptées" %}</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <div class="w-12 h-12 bg-yellow-100 dark:bg-yellow-900 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-calendar text-yellow-600 dark:text-yellow-400 text-xl"></i>
+                        </div>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-sm font-medium text-gray-600 dark:text-gray-400">{% trans "Rendez-vous" %}</p>
+                        <p class="text-2xl font-bold text-gray-900 dark:text-white">{{ rdvs_count }}</p>
+                        <p class="text-xs text-gray-500 dark:text-gray-400">{% trans "Confirmés" %}</p>
+                    </div>
+                </div>
+            </div>
+
+            {% else %}
+            <!-- Entrepreneur Stats -->
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <div class="w-12 h-12 bg-blue-100 dark:bg-blue-900 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-handshake text-blue-600 dark:text-blue-400 text-xl"></i>
+                        </div>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-sm font-medium text-gray-600 dark:text-gray-400">{% trans "Offres disponibles" %}</p>
+                        <p class="text-2xl font-bold text-gray-900 dark:text-white">{{ offres_count }}</p>
+                        <p class="text-xs text-gray-500 dark:text-gray-400">{% trans "À découvrir" %}</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <div class="w-12 h-12 bg-green-100 dark:bg-green-900 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-paper-plane text-green-600 dark:text-green-400 text-xl"></i>
+                        </div>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-sm font-medium text-gray-600 dark:text-gray-400">{% trans "Mes candidatures" %}</p>
+                        <p class="text-2xl font-bold text-gray-900 dark:text-white">{{ applications.count }}</p>
+                        <p class="text-xs text-gray-500 dark:text-gray-400">{% trans "Soumises" %}</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <div class="w-12 h-12 bg-purple-100 dark:bg-purple-900 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-check-circle text-purple-600 dark:text-purple-400 text-xl"></i>
+                        </div>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-sm font-medium text-gray-600 dark:text-gray-400">{% trans "Matches" %}</p>
+                        <p class="text-2xl font-bold text-gray-900 dark:text-white">{{ matches_count }}</p>
+                        <p class="text-xs text-gray-500 dark:text-gray-400">{% trans "Acceptées" %}</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <div class="w-12 h-12 bg-yellow-100 dark:bg-yellow-900 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-calendar text-yellow-600 dark:text-yellow-400 text-xl"></i>
+                        </div>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-sm font-medium text-gray-600 dark:text-gray-400">{% trans "Rendez-vous" %}</p>
+                        <p class="text-2xl font-bold text-gray-900 dark:text-white">{{ rdvs_count }}</p>
+                        <p class="text-xs text-gray-500 dark:text-gray-400">{% trans "Confirmés" %}</p>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Charts Section -->
+        {% if user.is_actor %}
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+            <!-- Offers by Type Chart -->
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
+                <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">{% trans "Mes offres par type" %}</h3>
+                {% if offers_by_type %}
+                <div class="h-64">
+                    <canvas id="offersTypeChart"></canvas>
+                </div>
+                {% else %}
+                <div class="h-64 flex items-center justify-center text-gray-500 dark:text-gray-400">
+                    <div class="text-center">
+                        <i class="fas fa-chart-pie text-4xl mb-2"></i>
+                        <p>{% trans "Aucune donnée disponible" %}</p>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Applications by Month Chart -->
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
+                <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">{% trans "Candidatures par mois" %}</h3>
+                {% if applications_by_month %}
+                <div class="h-64">
+                    <canvas id="applicationsMonthChart"></canvas>
+                </div>
+                {% else %}
+                <div class="h-64 flex items-center justify-center text-gray-500 dark:text-gray-400">
+                    <div class="text-center">
+                        <i class="fas fa-chart-line text-4xl mb-2"></i>
+                        <p>{% trans "Aucune donnée disponible" %}</p>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        {% elif user.is_entrepreneur %}
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+            <!-- Applications by Status Chart -->
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
+                <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">{% trans "Statut de mes candidatures" %}</h3>
+                {% if applications_by_status %}
+                <div class="h-64">
+                    <canvas id="applicationsStatusChart"></canvas>
+                </div>
+                {% else %}
+                <div class="h-64 flex items-center justify-center text-gray-500 dark:text-gray-400">
+                    <div class="text-center">
+                        <i class="fas fa-chart-bar text-4xl mb-2"></i>
+                        <p>{% trans "Aucune candidature pour le moment" %}</p>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Empty space for future chart -->
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
+                <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">{% trans "Activité récente" %}</h3>
+                <div class="space-y-4">
+                    {% for application in applications|slice:":5" %}
+                    <div class="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                        <div>
+                            <p class="font-medium text-gray-900 dark:text-white">{{ application.offer.titre|truncatechars:30 }}</p>
+                            <p class="text-sm text-gray-500 dark:text-gray-400">{{ application.date_soumission|date:"d/m/Y" }}</p>
+                        </div>
+                        <span class="px-2 py-1 text-xs font-medium rounded-full
+                            {% if application.statut == 'accepted' %}bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200
+                            {% elif application.statut == 'rejected' %}bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200
+                            {% elif application.statut == 'under_review' %}bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200
+                            {% else %}bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200{% endif %}">
+                            {{ application.get_statut_display }}
+                        </span>
+                    </div>
+                    {% empty %}
+                    <div class="text-center py-8 text-gray-500 dark:text-gray-400">
+                        <i class="fas fa-inbox text-3xl mb-2"></i>
+                        <p>{% trans "Aucune activité récente" %}</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Quick Actions -->
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6 mb-8">
+            <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">{% trans "Actions rapides" %}</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                {% if user.is_actor %}
+                <a href="{% url 'offer_create' %}" 
+                   class="flex items-center p-4 border border-gray-200 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+                    <div class="flex-shrink-0">
+                        <i class="fas fa-plus text-blue-600 dark:text-blue-400 text-xl"></i>
+                    </div>
+                    <div class="ml-3">
+                        <p class="text-sm font-medium text-gray-900 dark:text-white">{% trans "Créer une offre" %}</p>
+                        <p class="text-xs text-gray-500 dark:text-gray-400">{% trans "Publier une nouvelle opportunité" %}</p>
+                    </div>
+                </a>
+
+                <a href="{% url 'offer_list' %}" 
+                   class="flex items-center p-4 border border-gray-200 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+                    <div class="flex-shrink-0">
+                        <i class="fas fa-list text-green-600 dark:text-green-400 text-xl"></i>
+                    </div>
+                    <div class="ml-3">
+                        <p class="text-sm font-medium text-gray-900 dark:text-white">{% trans "Mes offres" %}</p>
+                        <p class="text-xs text-gray-500 dark:text-gray-400">{% trans "Gérer mes publications" %}</p>
+                    </div>
+                </a>
+
+                <a href="{% url 'application_list' %}" 
+                   class="flex items-center p-4 border border-gray-200 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+                    <div class="flex-shrink-0">
+                        <i class="fas fa-paper-plane text-purple-600 dark:text-purple-400 text-xl"></i>
+                    </div>
+                    <div class="ml-3">
+                        <p class="text-sm font-medium text-gray-900 dark:text-white">{% trans "Candidatures" %}</p>
+                        <p class="text-xs text-gray-500 dark:text-gray-400">{% trans "Voir les candidatures reçues" %}</p>
+                    </div>
+                </a>
+                {% else %}
+                <a href="{% url 'offer_list' %}" 
+                   class="flex items-center p-4 border border-gray-200 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+                    <div class="flex-shrink-0">
+                        <i class="fas fa-search text-blue-600 dark:text-blue-400 text-xl"></i>
+                    </div>
+                    <div class="ml-3">
+                        <p class="text-sm font-medium text-gray-900 dark:text-white">{% trans "Découvrir les offres" %}</p>
+                        <p class="text-xs text-gray-500 dark:text-gray-400">{% trans "Trouver des opportunités" %}</p>
+                    </div>
+                </a>
+
+                <a href="{% url 'application_list' %}" 
+                   class="flex items-center p-4 border border-gray-200 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+                    <div class="flex-shrink-0">
+                        <i class="fas fa-paper-plane text-green-600 dark:text-green-400 text-xl"></i>
+                    </div>
+                    <div class="ml-3">
+                        <p class="text-sm font-medium text-gray-900 dark:text-white">{% trans "Mes candidatures" %}</p>
+                        <p class="text-xs text-gray-500 dark:text-gray-400">{% trans "Suivre mes candidatures" %}</p>
+                    </div>
+                </a>
+
+                <a href="{% url 'profile_edit' %}" 
+                   class="flex items-center p-4 border border-gray-200 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+                    <div class="flex-shrink-0">
+                        <i class="fas fa-user text-purple-600 dark:text-purple-400 text-xl"></i>
+                    </div>
+                    <div class="ml-3">
+                        <p class="text-sm font-medium text-gray-900 dark:text-white">{% trans "Modifier mon profil" %}</p>
+                        <p class="text-xs text-gray-500 dark:text-gray-400">{% trans "Mettre à jour mes informations" %}</p>
+                    </div>
+                </a>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Notifications -->
+        {% if unread_notifications > 0 %}
+        <div class="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4">
+            <div class="flex items-center">
+                <div class="flex-shrink-0">
+                    <i class="fas fa-bell text-blue-400"></i>
+                </div>
+                <div class="ml-3 flex-1">
+                    <p class="text-sm font-medium text-blue-800 dark:text-blue-200">
+                        {% blocktrans count counter=unread_notifications %}
+                            Vous avez {{ counter }} nouvelle notification
+                        {% plural %}
+                            Vous avez {{ counter }} nouvelles notifications
+                        {% endblocktrans %}
+                    </p>
+                </div>
+                <div class="ml-3">
+                    <a href="{% url 'notification_list' %}" 
+                       class="text-sm font-medium text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300">
+                        {% trans "Voir tout" %}
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    {% if user.is_actor and offers_by_type %}
+    // Offers by Type Chart
+    const offersTypeCtx = document.getElementById('offersTypeChart');
+    if (offersTypeCtx) {
+        const offersTypeData = {{ offers_by_type|safe }};
+        
+        new Chart(offersTypeCtx, {
+            type: 'doughnut',
+            data: {
+                labels: offersTypeData.map(item => {
+                    const typeMap = {
+                        'cash': '{% trans "Cash" %}',
+                        'service': '{% trans "Service" %}',
+                        'material': '{% trans "Matériel" %}',
+                        'equity': '{% trans "Equity" %}',
+                        'revshare': '{% trans "Revenue Share" %}'
+                    };
+                    return typeMap[item.type_offre] || item.type_offre;
+                }),
+                datasets: [{
+                    data: offersTypeData.map(item => item.count),
+                    backgroundColor: [
+                        '#10B981', // green
+                        '#3B82F6', // blue
+                        '#8B5CF6', // purple
+                        '#F59E0B', // orange
+                        '#EF4444'  // red
+                    ],
+                    borderWidth: 2,
+                    borderColor: document.documentElement.classList.contains('dark') ? '#374151' : '#ffffff'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            color: document.documentElement.classList.contains('dark') ? '#D1D5DB' : '#374151',
+                            padding: 20
+                        }
+                    }
+                }
+            }
+        });
+    }
+    {% endif %}
+
+    {% if user.is_actor and applications_by_month %}
+    // Applications by Month Chart
+    const applicationsMonthCtx = document.getElementById('applicationsMonthChart');
+    if (applicationsMonthCtx) {
+        const applicationsMonthData = {{ applications_by_month|safe }};
+        
+        new Chart(applicationsMonthCtx, {
+            type: 'line',
+            data: {
+                labels: applicationsMonthData.map(item => {
+                    const date = new Date(item.month);
+                    return date.toLocaleDateString('fr-FR', { month: 'short', year: 'numeric' });
+                }),
+                datasets: [{
+                    label: '{% trans "Candidatures" %}',
+                    data: applicationsMonthData.map(item => item.count),
+                    borderColor: '#3B82F6',
+                    backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                    tension: 0.4,
+                    fill: true
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            color: document.documentElement.classList.contains('dark') ? '#D1D5DB' : '#374151'
+                        },
+                        grid: {
+                            color: document.documentElement.classList.contains('dark') ? '#374151' : '#E5E7EB'
+                        }
+                    },
+                    x: {
+                        ticks: {
+                            color: document.documentElement.classList.contains('dark') ? '#D1D5DB' : '#374151'
+                        },
+                        grid: {
+                            color: document.documentElement.classList.contains('dark') ? '#374151' : '#E5E7EB'
+                        }
+                    }
+                }
+            }
+        });
+    }
+    {% endif %}
+
+    {% if user.is_entrepreneur and applications_by_status %}
+    // Applications by Status Chart
+    const applicationsStatusCtx = document.getElementById('applicationsStatusChart');
+    if (applicationsStatusCtx) {
+        const applicationsStatusData = {{ applications_by_status|safe }};
+        
+        new Chart(applicationsStatusCtx, {
+            type: 'bar',
+            data: {
+                labels: applicationsStatusData.map(item => {
+                    const statusMap = {
+                        'submitted': '{% trans "Soumises" %}',
+                        'under_review': '{% trans "En examen" %}',
+                        'accepted': '{% trans "Acceptées" %}',
+                        'rejected': '{% trans "Refusées" %}'
+                    };
+                    return statusMap[item.statut] || item.statut;
+                }),
+                datasets: [{
+                    label: '{% trans "Nombre de candidatures" %}',
+                    data: applicationsStatusData.map(item => item.count),
+                    backgroundColor: [
+                        '#3B82F6', // blue
+                        '#F59E0B', // orange
+                        '#10B981', // green
+                        '#EF4444'  // red
+                    ],
+                    borderRadius: 4,
+                    borderSkipped: false,
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            color: document.documentElement.classList.contains('dark') ? '#D1D5DB' : '#374151'
+                        },
+                        grid: {
+                            color: document.documentElement.classList.contains('dark') ? '#374151' : '#E5E7EB'
+                        }
+                    },
+                    x: {
+                        ticks: {
+                            color: document.documentElement.classList.contains('dark') ? '#D1D5DB' : '#374151'
+                        },
+                        grid: {
+                            color: document.documentElement.classList.contains('dark') ? '#374151' : '#E5E7EB'
+                        }
+                    }
+                }
+            }
+        });
+    }
+    {% endif %}
+});
+</script>
+{% endblock %}

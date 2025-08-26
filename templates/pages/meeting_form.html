@@ -1,0 +1,131 @@
+{% extends 'base.html' %}
+{% load i18n %}
+
+{% block title %}{% trans "Proposer un rendez-vous" %} - E-Connect{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gray-50 dark:bg-gray-900 py-8">
+    <div class="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- Header -->
+        <div class="mb-8">
+            <h1 class="text-3xl font-bold text-gray-900 dark:text-white">{% trans "Proposer un rendez-vous" %}</h1>
+            <p class="mt-2 text-gray-600 dark:text-gray-400">{% trans "Planifiez une rencontre avec l'entrepreneur" %}</p>
+        </div>
+
+        <!-- Application Info -->
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6 mb-8">
+            <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">{% trans "Candidature concernée" %}</h3>
+            <div class="border-l-4 border-blue-500 pl-4">
+                <h4 class="font-medium text-gray-900 dark:text-white">{{ application.offer.titre }}</h4>
+                <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">
+                    {% trans "Entrepreneur" %}: {{ application.entrepreneur.email }}
+                </p>
+                <p class="text-sm text-gray-600 dark:text-gray-400">
+                    {% trans "Candidature soumise le" %}: {{ application.date_soumission|date:"d/m/Y à H:i" }}
+                </p>
+            </div>
+        </div>
+
+        <!-- Meeting Form -->
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
+            <form method="post" class="space-y-6">
+                {% csrf_token %}
+                
+                <!-- Date -->
+                <div>
+                    <label for="{{ form.date.id_for_label }}" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                        {{ form.date.label }}
+                    </label>
+                    {{ form.date }}
+                    {% if form.date.errors %}
+                        <div class="mt-1 text-sm text-red-600 dark:text-red-400">
+                            {{ form.date.errors.0 }}
+                        </div>
+                    {% endif %}
+                </div>
+
+                <!-- Heure -->
+                <div>
+                    <label for="{{ form.heure.id_for_label }}" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                        {{ form.heure.label }}
+                    </label>
+                    {{ form.heure }}
+                    {% if form.heure.errors %}
+                        <div class="mt-1 text-sm text-red-600 dark:text-red-400">
+                            {{ form.heure.errors.0 }}
+                        </div>
+                    {% endif %}
+                </div>
+
+                <!-- Lieu -->
+                <div>
+                    <label for="{{ form.lieu.id_for_label }}" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                        {{ form.lieu.label }}
+                    </label>
+                    {{ form.lieu }}
+                    {% if form.lieu.errors %}
+                        <div class="mt-1 text-sm text-red-600 dark:text-red-400">
+                            {{ form.lieu.errors.0 }}
+                        </div>
+                    {% endif %}
+                </div>
+
+                <!-- Description -->
+                <div>
+                    <label for="{{ form.description.id_for_label }}" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                        {{ form.description.label }}
+                    </label>
+                    {{ form.description }}
+                    {% if form.description.errors %}
+                        <div class="mt-1 text-sm text-red-600 dark:text-red-400">
+                            {{ form.description.errors.0 }}
+                        </div>
+                    {% endif %}
+                    <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+                        {% trans "Ajoutez des détails sur l'agenda ou les points à discuter" %}
+                    </p>
+                </div>
+
+                <!-- Actions -->
+                <div class="flex gap-4 pt-6">
+                    <button type="submit" 
+                            class="flex-1 px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-medium">
+                        <i class="fas fa-calendar-plus mr-2"></i>{% trans "Proposer le rendez-vous" %}
+                    </button>
+                    <a href="{% url 'application_detail' application.pk %}" 
+                       class="px-6 py-3 bg-gray-200 dark:bg-gray-600 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-300 dark:hover:bg-gray-500 transition-colors font-medium">
+                        {% trans "Annuler" %}
+                    </a>
+                </div>
+            </form>
+        </div>
+
+        <!-- Info Box -->
+        <div class="mt-8 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4">
+            <div class="flex">
+                <div class="flex-shrink-0">
+                    <i class="fas fa-info-circle text-blue-400"></i>
+                </div>
+                <div class="ml-3">
+                    <h3 class="text-sm font-medium text-blue-800 dark:text-blue-200">{% trans "Information" %}</h3>
+                    <div class="mt-2 text-sm text-blue-700 dark:text-blue-300">
+                        <p>{% trans "Une fois le rendez-vous proposé, l'entrepreneur recevra une notification et pourra confirmer ou demander une modification." %}</p>
+                        <p class="mt-1">{% trans "Un QR code sera automatiquement généré pour faciliter l'identification lors du rendez-vous." %}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Custom styles for form fields */
+input[type="date"], input[type="time"], input[type="text"], textarea {
+    @apply w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white;
+}
+
+textarea {
+    @apply h-24 resize-vertical;
+}
+</style>
+{% endblock %}

@@ -1,0 +1,254 @@
+{% extends 'base.html' %}
+{% load i18n %}
+
+{% block title %}{% trans "Notifications" %} - E-Connect{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gray-50 dark:bg-gray-900 py-8">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- Header -->
+        <div class="flex items-center justify-between mb-8">
+            <div>
+                <h1 class="text-3xl font-bold text-gray-900 dark:text-white">{% trans "Notifications" %}</h1>
+                <p class="mt-2 text-gray-600 dark:text-gray-400">{% trans "Restez informé de toutes vos activités" %}</p>
+            </div>
+            
+            {% if notifications %}
+            <button id="mark-all-read" 
+                    class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
+                <i class="fas fa-check-double mr-2"></i>{% trans "Tout marquer comme lu" %}
+            </button>
+            {% endif %}
+        </div>
+
+        {% if notifications %}
+        <!-- Notifications List -->
+        <div class="space-y-4">
+            {% for notification in notifications %}
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm hover:shadow-md transition-shadow
+                        {% if not notification.is_read %}border-l-4 border-blue-500{% endif %}"
+                 data-notification-id="{{ notification.pk }}">
+                <div class="p-6">
+                    <div class="flex items-start justify-between">
+                        <div class="flex-1">
+                            <!-- Notification Header -->
+                            <div class="flex items-center mb-2">
+                                <div class="flex-shrink-0 mr-3">
+                                    {% if notification.type_notification == 'application' %}
+                                    <div class="w-10 h-10 bg-blue-100 dark:bg-blue-900 rounded-full flex items-center justify-center">
+                                        <i class="fas fa-paper-plane text-blue-600 dark:text-blue-400"></i>
+                                    </div>
+                                    {% elif notification.type_notification == 'meeting' %}
+                                    <div class="w-10 h-10 bg-green-100 dark:bg-green-900 rounded-full flex items-center justify-center">
+                                        <i class="fas fa-calendar text-green-600 dark:text-green-400"></i>
+                                    </div>
+                                    {% elif notification.type_notification == 'validation' %}
+                                    <div class="w-10 h-10 bg-purple-100 dark:bg-purple-900 rounded-full flex items-center justify-center">
+                                        <i class="fas fa-check-circle text-purple-600 dark:text-purple-400"></i>
+                                    </div>
+                                    {% elif notification.type_notification == 'rating' %}
+                                    <div class="w-10 h-10 bg-yellow-100 dark:bg-yellow-900 rounded-full flex items-center justify-center">
+                                        <i class="fas fa-star text-yellow-600 dark:text-yellow-400"></i>
+                                    </div>
+                                    {% else %}
+                                    <div class="w-10 h-10 bg-gray-100 dark:bg-gray-700 rounded-full flex items-center justify-center">
+                                        <i class="fas fa-bell text-gray-600 dark:text-gray-400"></i>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                                
+                                <div class="flex-1">
+                                    <h3 class="text-lg font-medium text-gray-900 dark:text-white
+                                               {% if not notification.is_read %}font-semibold{% endif %}">
+                                        {{ notification.titre }}
+                                    </h3>
+                                    <div class="flex items-center text-sm text-gray-500 dark:text-gray-400">
+                                        <span class="capitalize">{{ notification.get_type_notification_display }}</span>
+                                        <span class="mx-2">•</span>
+                                        <time datetime="{{ notification.created_at|date:'c' }}">
+                                            {{ notification.created_at|timesince }} {% trans "ago" %}
+                                        </time>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Notification Content -->
+                            <div class="ml-13">
+                                <p class="text-gray-700 dark:text-gray-300 
+                                          {% if not notification.is_read %}font-medium{% endif %}">
+                                    {{ notification.message }}
+                                </p>
+                            </div>
+                        </div>
+                        
+                        <!-- Actions -->
+                        <div class="flex items-center space-x-2 ml-4">
+                            {% if not notification.is_read %}
+                            <span class="w-2 h-2 bg-blue-500 rounded-full"></span>
+                            {% endif %}
+                            
+                            <button class="mark-as-read p-2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors"
+                                    data-notification-id="{{ notification.pk }}"
+                                    title="{% trans 'Marquer comme lu' %}">
+                                <i class="fas fa-check text-sm"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Pagination -->
+        {% if is_paginated %}
+        <div class="mt-8 flex justify-center">
+            <nav class="flex items-center space-x-2">
+                {% if page_obj.has_previous %}
+                <a href="?page={{ page_obj.previous_page_number }}" 
+                   class="px-3 py-2 text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200">
+                    <i class="fas fa-chevron-left"></i>
+                </a>
+                {% endif %}
+                
+                {% for num in page_obj.paginator.page_range %}
+                    {% if page_obj.number == num %}
+                    <span class="px-3 py-2 bg-blue-600 text-white rounded">{{ num }}</span>
+                    {% else %}
+                    <a href="?page={{ num }}" 
+                       class="px-3 py-2 text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200">{{ num }}</a>
+                    {% endif %}
+                {% endfor %}
+                
+                {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}" 
+                   class="px-3 py-2 text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200">
+                    <i class="fas fa-chevron-right"></i>
+                </a>
+                {% endif %}
+            </nav>
+        </div>
+        {% endif %}
+
+        {% else %}
+        <!-- Empty State -->
+        <div class="text-center py-12">
+            <div class="w-24 h-24 bg-gray-100 dark:bg-gray-700 rounded-full flex items-center justify-center mx-auto mb-4">
+                <i class="fas fa-bell text-4xl text-gray-400 dark:text-gray-500"></i>
+            </div>
+            <h3 class="text-xl font-medium text-gray-900 dark:text-white mb-2">{% trans "Aucune notification" %}</h3>
+            <p class="text-gray-600 dark:text-gray-400 mb-6">{% trans "Vous n'avez pas encore de notifications" %}</p>
+            <a href="{% url 'dashboard' %}" 
+               class="inline-flex items-center px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
+                <i class="fas fa-arrow-left mr-2"></i>{% trans "Retour au tableau de bord" %}
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Mark individual notification as read
+    document.querySelectorAll('.mark-as-read').forEach(button => {
+        button.addEventListener('click', function() {
+            const notificationId = this.dataset.notificationId;
+            markNotificationAsRead(notificationId);
+        });
+    });
+    
+    // Mark all notifications as read
+    const markAllReadBtn = document.getElementById('mark-all-read');
+    if (markAllReadBtn) {
+        markAllReadBtn.addEventListener('click', function() {
+            markAllNotificationsAsRead();
+        });
+    }
+    
+    function markNotificationAsRead(notificationId) {
+        fetch(`/notifications/${notificationId}/read/`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': getCookie('csrftoken'),
+                'Content-Type': 'application/json',
+            },
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'success') {
+                const notificationElement = document.querySelector(`[data-notification-id="${notificationId}"]`);
+                if (notificationElement) {
+                    // Remove unread styling
+                    notificationElement.classList.remove('border-l-4', 'border-blue-500');
+                    const title = notificationElement.querySelector('h3');
+                    if (title) {
+                        title.classList.remove('font-semibold');
+                    }
+                    const message = notificationElement.querySelector('p');
+                    if (message) {
+                        message.classList.remove('font-medium');
+                    }
+                    const unreadDot = notificationElement.querySelector('.w-2.h-2.bg-blue-500');
+                    if (unreadDot) {
+                        unreadDot.remove();
+                    }
+                }
+            }
+        })
+        .catch(error => console.error('Error:', error));
+    }
+    
+    function markAllNotificationsAsRead() {
+        fetch('/notifications/mark-all-read/', {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': getCookie('csrftoken'),
+                'Content-Type': 'application/json',
+            },
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'success') {
+                // Remove all unread styling
+                document.querySelectorAll('[data-notification-id]').forEach(element => {
+                    element.classList.remove('border-l-4', 'border-blue-500');
+                    const title = element.querySelector('h3');
+                    if (title) {
+                        title.classList.remove('font-semibold');
+                    }
+                    const message = element.querySelector('p');
+                    if (message) {
+                        message.classList.remove('font-medium');
+                    }
+                    const unreadDot = element.querySelector('.w-2.h-2.bg-blue-500');
+                    if (unreadDot) {
+                        unreadDot.remove();
+                    }
+                });
+                
+                // Hide the mark all read button
+                const markAllBtn = document.getElementById('mark-all-read');
+                if (markAllBtn) {
+                    markAllBtn.style.display = 'none';
+                }
+            }
+        })
+        .catch(error => console.error('Error:', error));
+    }
+    
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+});
+</script>
+{% endblock %}

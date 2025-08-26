@@ -1,0 +1,4 @@
+Django
+Pillow
+qrcode
+python-decouple

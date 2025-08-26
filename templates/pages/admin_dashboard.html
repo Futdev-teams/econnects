@@ -1,0 +1,287 @@
+{% extends 'base.html' %}
+{% load i18n %}
+
+{% block title %}{% trans "Tableau de bord administrateur" %} - E-Connect{% endblock %}
+
+{% block extra_head %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gray-50 dark:bg-gray-900 py-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- Header -->
+        <div class="mb-8">
+            <h1 class="text-3xl font-bold text-gray-900 dark:text-white">{% trans "Tableau de bord administrateur" %}</h1>
+            <p class="mt-2 text-gray-600 dark:text-gray-400">{% trans "Vue d'ensemble de la plateforme E-Connect" %}</p>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+            <!-- Total Users -->
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <div class="w-12 h-12 bg-blue-100 dark:bg-blue-900 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-users text-blue-600 dark:text-blue-400 text-xl"></i>
+                        </div>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-sm font-medium text-gray-600 dark:text-gray-400">{% trans "Utilisateurs totaux" %}</p>
+                        <p class="text-2xl font-bold text-gray-900 dark:text-white">{{ total_users }}</p>
+                        <div class="flex text-xs text-gray-500 dark:text-gray-400">
+                            <span>{{ acteurs }} {% trans "acteurs" %}</span>
+                            <span class="mx-1">•</span>
+                            <span>{{ entrepreneurs }} {% trans "entrepreneurs" %}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Total Offers -->
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <div class="w-12 h-12 bg-green-100 dark:bg-green-900 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-handshake text-green-600 dark:text-green-400 text-xl"></i>
+                        </div>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-sm font-medium text-gray-600 dark:text-gray-400">{% trans "Offres totales" %}</p>
+                        <p class="text-2xl font-bold text-gray-900 dark:text-white">{{ total_offres }}</p>
+                        <div class="flex text-xs text-gray-500 dark:text-gray-400">
+                            <span>{{ offres_publiees }} {% trans "publiées" %}</span>
+                            <span class="mx-1">•</span>
+                            <span>{{ offres_finalisees }} {% trans "finalisées" %}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Applications -->
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <div class="w-12 h-12 bg-purple-100 dark:bg-purple-900 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-paper-plane text-purple-600 dark:text-purple-400 text-xl"></i>
+                        </div>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-sm font-medium text-gray-600 dark:text-gray-400">{% trans "Candidatures" %}</p>
+                        <p class="text-2xl font-bold text-gray-900 dark:text-white">{{ candidatures }}</p>
+                        <p class="text-xs text-gray-500 dark:text-gray-400">{% trans "Total soumises" %}</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Validations -->
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <div class="w-12 h-12 bg-yellow-100 dark:bg-yellow-900 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-check-circle text-yellow-600 dark:text-yellow-400 text-xl"></i>
+                        </div>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-sm font-medium text-gray-600 dark:text-gray-400">{% trans "Validations" %}</p>
+                        <p class="text-2xl font-bold text-gray-900 dark:text-white">{{ validations }}</p>
+                        <p class="text-xs text-gray-500 dark:text-gray-400">{% trans "Accords finalisés" %}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Value Stats -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
+                <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">{% trans "Valeur totale" %}</h3>
+                <div class="text-3xl font-bold text-green-600 mb-2">{{ valeur_totale|floatformat:0 }} FCFA</div>
+                <p class="text-sm text-gray-600 dark:text-gray-400">{% trans "Valeur cumulée de toutes les offres" %}</p>
+            </div>
+            
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
+                <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">{% trans "Valeur distribuée" %}</h3>
+                <div class="text-3xl font-bold text-blue-600 mb-2">{{ valeur_distribuee|floatformat:0 }} FCFA</div>
+                <p class="text-sm text-gray-600 dark:text-gray-400">{% trans "Valeur des accords finalisés" %}</p>
+                {% if valeur_totale > 0 %}
+                <div class="mt-2">
+                    <div class="flex justify-between text-sm text-gray-600 dark:text-gray-400 mb-1">
+                        <span>{% trans "Taux de conversion" %}</span>
+                        <span>{{ valeur_distribuee|floatformat:0|add:0|div:valeur_totale|mul:100|floatformat:1 }}%</span>
+                    </div>
+                    <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                        <div class="bg-blue-600 h-2 rounded-full" style="width: {{ valeur_distribuee|floatformat:0|add:0|div:valeur_totale|mul:100|floatformat:1 }}%"></div>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Charts -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+            <!-- Offers by Type Chart -->
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
+                <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">{% trans "Répartition des offres par type" %}</h3>
+                <div class="h-64">
+                    <canvas id="offersTypeChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Applications by Status Chart -->
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
+                <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">{% trans "Statut des candidatures" %}</h3>
+                <div class="h-64">
+                    <canvas id="applicationsStatusChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Activity -->
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
+            <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">{% trans "Actions rapides" %}</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <a href="{% url 'export_csv' %}" 
+                   class="flex items-center p-4 border border-gray-200 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+                    <div class="flex-shrink-0">
+                        <i class="fas fa-download text-blue-600 dark:text-blue-400 text-xl"></i>
+                    </div>
+                    <div class="ml-3">
+                        <p class="text-sm font-medium text-gray-900 dark:text-white">{% trans "Exporter CSV" %}</p>
+                        <p class="text-xs text-gray-500 dark:text-gray-400">{% trans "Télécharger les données" %}</p>
+                    </div>
+                </a>
+
+                <a href="/admin/" 
+                   class="flex items-center p-4 border border-gray-200 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+                    <div class="flex-shrink-0">
+                        <i class="fas fa-cog text-green-600 dark:text-green-400 text-xl"></i>
+                    </div>
+                    <div class="ml-3">
+                        <p class="text-sm font-medium text-gray-900 dark:text-white">{% trans "Administration Django" %}</p>
+                        <p class="text-xs text-gray-500 dark:text-gray-400">{% trans "Gestion avancée" %}</p>
+                    </div>
+                </a>
+
+                <a href="{% url 'offer_list' %}" 
+                   class="flex items-center p-4 border border-gray-200 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+                    <div class="flex-shrink-0">
+                        <i class="fas fa-eye text-purple-600 dark:text-purple-400 text-xl"></i>
+                    </div>
+                    <div class="ml-3">
+                        <p class="text-sm font-medium text-gray-900 dark:text-white">{% trans "Voir toutes les offres" %}</p>
+                        <p class="text-xs text-gray-500 dark:text-gray-400">{% trans "Vue utilisateur" %}</p>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Offers by Type Chart
+    const offersTypeCtx = document.getElementById('offersTypeChart').getContext('2d');
+    const offersTypeData = {{ offers_by_type|safe }};
+    
+    new Chart(offersTypeCtx, {
+        type: 'doughnut',
+        data: {
+            labels: offersTypeData.map(item => {
+                const typeMap = {
+                    'cash': '{% trans "Cash" %}',
+                    'service': '{% trans "Service" %}',
+                    'material': '{% trans "Matériel" %}',
+                    'equity': '{% trans "Equity" %}',
+                    'revshare': '{% trans "Revenue Share" %}'
+                };
+                return typeMap[item.type_offre] || item.type_offre;
+            }),
+            datasets: [{
+                data: offersTypeData.map(item => item.count),
+                backgroundColor: [
+                    '#10B981', // green
+                    '#3B82F6', // blue
+                    '#8B5CF6', // purple
+                    '#F59E0B', // orange
+                    '#EF4444'  // red
+                ],
+                borderWidth: 2,
+                borderColor: document.documentElement.classList.contains('dark') ? '#374151' : '#ffffff'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: {
+                        color: document.documentElement.classList.contains('dark') ? '#D1D5DB' : '#374151',
+                        padding: 20
+                    }
+                }
+            }
+        }
+    });
+
+    // Applications by Status Chart
+    const applicationsStatusCtx = document.getElementById('applicationsStatusChart').getContext('2d');
+    const applicationsStatusData = {{ applications_by_status|safe }};
+    
+    new Chart(applicationsStatusCtx, {
+        type: 'bar',
+        data: {
+            labels: applicationsStatusData.map(item => {
+                const statusMap = {
+                    'submitted': '{% trans "Soumises" %}',
+                    'under_review': '{% trans "En examen" %}',
+                    'accepted': '{% trans "Acceptées" %}',
+                    'rejected': '{% trans "Refusées" %}'
+                };
+                return statusMap[item.statut] || item.statut;
+            }),
+            datasets: [{
+                label: '{% trans "Nombre de candidatures" %}',
+                data: applicationsStatusData.map(item => item.count),
+                backgroundColor: [
+                    '#3B82F6', // blue
+                    '#F59E0B', // orange
+                    '#10B981', // green
+                    '#EF4444'  // red
+                ],
+                borderRadius: 4,
+                borderSkipped: false,
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        color: document.documentElement.classList.contains('dark') ? '#D1D5DB' : '#374151'
+                    },
+                    grid: {
+                        color: document.documentElement.classList.contains('dark') ? '#374151' : '#E5E7EB'
+                    }
+                },
+                x: {
+                    ticks: {
+                        color: document.documentElement.classList.contains('dark') ? '#D1D5DB' : '#374151'
+                    },
+                    grid: {
+                        color: document.documentElement.classList.contains('dark') ? '#374151' : '#E5E7EB'
+                    }
+                }
+            }
+        }
+    });
+});
+</script>
+{% endblock %}

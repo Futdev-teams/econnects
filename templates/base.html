@@ -1,0 +1,309 @@
+{% load static %}
+{% load i18n %}
+<!DOCTYPE html>
+<html lang="{% get_current_language as LANGUAGE_CODE %}" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}E-Connect{% endblock %}</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            200: '#bae6fd',
+                            300: '#7dd3fc',
+                            400: '#38bdf8',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            700: '#0369a1',
+                            800: '#075985',
+                            900: '#0c4a6e',
+                        }
+                    },
+                    fontFamily: {
+                        'sans': ['Inter', 'system-ui', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="h-full bg-gray-50 dark:bg-gray-900 font-sans antialiased">
+    <!-- Theme Toggle -->
+    <button id="theme-toggle" class="fixed top-4 right-4 z-50 p-3 rounded-full bg-white dark:bg-gray-800 shadow-lg border border-gray-200 dark:border-gray-700 hover:shadow-xl transition-all duration-300 group">
+        <i class="fas fa-sun text-amber-500 dark:hidden group-hover:scale-110 transition-transform"></i>
+        <i class="fas fa-moon text-blue-400 hidden dark:inline group-hover:scale-110 transition-transform"></i>
+    </button>
+
+    <!-- Language Toggle -->
+    <div class="fixed top-4 right-20 z-50">
+        <form action="{% url 'set_language' %}" method="post" class="inline">
+            {% csrf_token %}
+            <input name="next" type="hidden" value="{{ request.get_full_path|slice:'3:' }}">
+            <select name="language" onchange="this.form.submit()" class="px-3 py-2 rounded-lg bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-sm font-medium shadow-sm hover:shadow-md transition-shadow">
+                {% get_current_language as LANGUAGE_CODE %}
+                {% get_available_languages as LANGUAGES %}
+                {% for lang_code, lang_name in LANGUAGES %}
+                    <option value="{{ lang_code }}" {% if lang_code == LANGUAGE_CODE %}selected{% endif %}>
+                        {{ lang_name }}
+                    </option>
+                {% endfor %}
+            </select>
+        </form>
+    </div>
+
+    <!-- Structure conditionnelle selon la page -->
+    {% if not request.path == '/' and user.is_authenticated %}
+    <!-- Sidebar pour toutes les pages sauf l'accueil et si l'utilisateur est connecté -->
+    <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+        <div class="fixed inset-y-0 left-0 z-50 w-64 bg-white dark:bg-gray-800 shadow-lg transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-in-out" id="sidebar">
+            <!-- Logo & Close Button -->
+            <div class="flex items-center justify-between h-16 px-6 bg-gradient-to-r from-blue-600 to-indigo-600">
+                <h1 class="text-xl font-bold text-white">
+                    <i class="fas fa-handshake mr-2"></i>E-Connect
+                </h1>
+                <button id="sidebar-close" class="lg:hidden text-white hover:text-gray-200">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+
+            <!-- User Profile -->
+            <div class="p-4 border-b border-gray-200 dark:border-gray-700">
+                <div class="flex items-center">
+                    <div class="w-10 h-10 bg-gradient-to-r from-blue-500 to-indigo-500 rounded-full flex items-center justify-center">
+                        <i class="fas fa-user text-white"></i>
+                    </div>
+                    <div class="ml-3">
+                        <p class="text-sm font-medium text-gray-900 dark:text-white">{{ user.username }}</p>
+                        <p class="text-xs text-gray-500 dark:text-gray-400">
+                            {% if user.is_actor %}{% trans "Acteur" %}{% elif user.is_entrepreneur %}{% trans "Entrepreneur" %}{% endif %}
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Navigation -->
+            <nav class="mt-4">
+                <div class="px-3 space-y-1">
+                    <!-- Dashboard -->
+                    <a href="{% url 'dashboard' %}" class="flex items-center px-3 py-2 text-sm font-medium text-white bg-gradient-to-r from-blue-500 to-indigo-500 rounded-md">
+                        <i class="fas fa-tachometer-alt mr-3"></i>
+                        {% trans "Tableau de bord" %}
+                    </a>
+
+                    <!-- Actor Menu -->
+                    {% if user.is_actor %}
+                        <a href="{% url 'offer_list' %}" class="flex items-center px-3 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-gray-50 dark:hover:bg-gray-700 rounded-md">
+                            <i class="fas fa-list mr-3"></i>
+                            {% trans "Mes offres" %}
+                        </a>
+                        <a href="{% url 'offer_create' %}" class="flex items-center px-3 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-gray-50 dark:hover:bg-gray-700 rounded-md">
+                            <i class="fas fa-plus mr-3"></i>
+                            {% trans "Créer une offre" %}
+                        </a>
+                    {% endif %}
+
+                    <!-- Entrepreneur Menu -->
+                    {% if user.is_entrepreneur %}
+                        <a href="{% url 'offer_list' %}" class="flex items-center px-3 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-gray-50 dark:hover:bg-gray-700 rounded-md">
+                            <i class="fas fa-search mr-3"></i>
+                            {% trans "Rechercher offres" %}
+                        </a>
+                    {% endif %}
+
+                    <!-- Common Menu -->
+                    <a href="{% url 'application_list' %}" class="flex items-center px-3 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-gray-50 dark:hover:bg-gray-700 rounded-md">
+                        <i class="fas fa-file-alt mr-3"></i>
+                        {% trans "Candidatures" %}
+                    </a>
+
+                    <a href="{% url 'notification_list' %}" class="flex items-center px-3 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-gray-50 dark:hover:bg-gray-700 rounded-md">
+                        <i class="fas fa-bell mr-3"></i>
+                        {% trans "Notifications" %}
+                        {% if unread_notifications > 0 %}
+                            <span class="ml-auto bg-red-500 text-white text-xs rounded-full px-2 py-1">{{ unread_notifications }}</span>
+                        {% endif %}
+                    </a>
+
+                    <!-- Divider -->
+                    <div class="border-t border-gray-200 dark:border-gray-700 my-4"></div>
+
+                    <!-- Settings -->
+                    <a href="{% url 'profile_edit' %}" class="flex items-center px-3 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-gray-50 dark:hover:bg-gray-700 rounded-md">
+                        <i class="fas fa-user mr-3"></i>
+                        {% trans "Profil" %}
+                    </a>
+                    <a href="{% url 'settings' %}" class="flex items-center px-3 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-gray-50 dark:hover:bg-gray-700 rounded-md">
+                        <i class="fas fa-cog mr-3"></i>
+                        {% trans "Paramètres" %}
+                    </a>
+
+                    <!-- Admin -->
+                    {% if user.is_superuser %}
+                        <a href="{% url 'admin_dashboard' %}" class="flex items-center px-3 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-gray-50 dark:hover:bg-gray-700 rounded-md">
+                            <i class="fas fa-chart-bar mr-3"></i>
+                            {% trans "Admin Dashboard" %}
+                        </a>
+                    {% endif %}
+
+                    <!-- Logout -->
+                    <a href="{% url 'logout' %}" class="flex items-center px-3 py-2 text-sm font-medium text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-md">
+                        <i class="fas fa-sign-out-alt mr-3"></i>
+                        {% trans "Déconnexion" %}
+                    </a>
+                </div>
+            </nav>
+        </div>
+
+        <!-- Mobile sidebar overlay -->
+        <div id="sidebar-overlay" class="fixed inset-0 z-40 bg-black bg-opacity-50 lg:hidden hidden"></div>
+
+        <!-- Main Content avec sidebar -->
+        <div class="lg:ml-64">
+            <!-- Top Bar pour utilisateurs connectés -->
+            <div class="bg-white dark:bg-gray-800 shadow-sm border-b border-gray-200 dark:border-gray-700">
+                <div class="px-4 sm:px-6 lg:px-8">
+                    <div class="flex justify-between h-16">
+                        <div class="flex items-center">
+                            <button id="sidebar-toggle" class="lg:hidden p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-700">
+                                <i class="fas fa-bars"></i>
+                            </button>
+                            <h1 class="ml-4 lg:ml-0 text-2xl font-bold text-gray-900 dark:text-white">
+                                {% block page_title %}{% trans "Tableau de bord" %}{% endblock %}
+                            </h1>
+                        </div>
+                        <div class="flex items-center space-x-4">
+                            <span class="text-sm text-gray-500 dark:text-gray-400">
+                                {% trans "Bienvenue," %} {{ user.username }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+    {% else %}
+    <!-- Navbar pour la page d'accueil et les utilisateurs non connectés -->
+    <nav class="bg-white dark:bg-gray-800 shadow-sm border-b border-gray-200 dark:border-gray-700">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <a href="{% url 'home' %}" class="flex-shrink-0 flex items-center">
+                        <i class="fas fa-handshake text-blue-600 text-2xl mr-2"></i>
+                        <span class="text-xl font-bold text-gray-900 dark:text-white">E-Connect</span>
+                    </a>
+                </div>
+                <div class="flex items-center space-x-4">
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'dashboard' %}" class="text-gray-700 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 px-3 py-2 rounded-md text-sm font-medium">
+                            {% trans "Tableau de bord" %}
+                        </a>
+                        <a href="{% url 'logout' %}" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md text-sm font-medium transition-colors">
+                            {% trans "Déconnexion" %}
+                        </a>
+                    {% else %}
+                        <a href="{% url 'login' %}" class="text-gray-700 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 px-3 py-2 rounded-md text-sm font-medium">
+                            {% trans "Connexion" %}
+                        </a>
+                        <a href="{% url 'register' %}" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md text-sm font-medium transition-colors">
+                            {% trans "Inscription" %}
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </nav>
+    {% endif %}
+
+    {% block content %}{% endblock %}
+
+    {% if not request.path == '/' and user.is_authenticated %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Toast Notifications -->
+    {% if messages %}
+        <div id="toast-container" class="fixed top-24 right-4 z-50 space-y-3">
+            {% for message in messages %}
+                <div class="toast-message bg-white dark:bg-gray-800 border-l-4 p-4 rounded-r-lg shadow-lg max-w-sm transform translate-x-full animate-slide-in
+                    {% if message.tags == 'success' %}border-emerald-500{% endif %}
+                    {% if message.tags == 'error' %}border-red-500{% endif %}
+                    {% if message.tags == 'warning' %}border-amber-500{% endif %}
+                    {% if message.tags == 'info' %}border-blue-500{% endif %}">
+                    <div class="flex items-start">
+                        <div class="flex-shrink-0">
+                            {% if message.tags == 'success' %}
+                                <i class="fas fa-check-circle text-emerald-500"></i>
+                            {% elif message.tags == 'error' %}
+                                <i class="fas fa-exclamation-circle text-red-500"></i>
+                            {% elif message.tags == 'warning' %}
+                                <i class="fas fa-exclamation-triangle text-amber-500"></i>
+                            {% else %}
+                                <i class="fas fa-info-circle text-blue-500"></i>
+                            {% endif %}
+                        </div>
+                        <div class="ml-3 flex-1">
+                            <p class="text-sm font-medium text-gray-900 dark:text-white">{{ message }}</p>
+                        </div>
+                        <button onclick="this.parentElement.parentElement.remove()" class="ml-4 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300">
+                            <i class="fas fa-times text-sm"></i>
+                        </button>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <!-- JavaScript -->
+    <script src="{% static 'js/main.js' %}"></script>
+    
+    <!-- Script pour la gestion de la sidebar -->
+    {% if not request.path == '/' and user.is_authenticated %}
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const sidebarToggle = document.getElementById('sidebar-toggle');
+            const sidebarClose = document.getElementById('sidebar-close');
+            const sidebar = document.getElementById('sidebar');
+            const sidebarOverlay = document.getElementById('sidebar-overlay');
+
+            function openSidebar() {
+                sidebar.classList.remove('-translate-x-full');
+                sidebarOverlay.classList.remove('hidden');
+            }
+
+            function closeSidebar() {
+                sidebar.classList.add('-translate-x-full');
+                sidebarOverlay.classList.add('hidden');
+            }
+
+            if (sidebarToggle) sidebarToggle.addEventListener('click', openSidebar);
+            if (sidebarClose) sidebarClose.addEventListener('click', closeSidebar);
+            if (sidebarOverlay) sidebarOverlay.addEventListener('click', closeSidebar);
+        });
+    </script>
+    {% endif %}
+    
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

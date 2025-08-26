@@ -1,0 +1,204 @@
+{% extends 'base.html' %}
+{% load i18n %}
+
+{% block title %}{% trans "Filtrer les offres" %} - E-Connect{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gray-50 dark:bg-gray-900 py-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- Header -->
+        <div class="mb-8">
+            <h1 class="text-3xl font-bold text-gray-900 dark:text-white">{% trans "Filtrer les offres" %}</h1>
+            <p class="mt-2 text-gray-600 dark:text-gray-400">{% trans "Affinez votre recherche avec nos filtres" %}</p>
+        </div>
+
+        <div class="flex flex-col lg:flex-row gap-8">
+            <!-- Filters Sidebar -->
+            <div class="lg:w-1/4">
+                <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6 sticky top-8">
+                    <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">{% trans "Filtres" %}</h3>
+                    
+                    <form method="get" class="space-y-6">
+                        <!-- Type d'offre -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                {% trans "Type d'offre" %}
+                            </label>
+                            <select name="type" class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white">
+                                <option value="">{% trans "Tous les types" %}</option>
+                                <option value="cash" {% if request.GET.type == 'cash' %}selected{% endif %}>{% trans "Cash" %}</option>
+                                <option value="service" {% if request.GET.type == 'service' %}selected{% endif %}>{% trans "Service" %}</option>
+                                <option value="material" {% if request.GET.type == 'material' %}selected{% endif %}>{% trans "Matériel" %}</option>
+                                <option value="equity" {% if request.GET.type == 'equity' %}selected{% endif %}>{% trans "Equity" %}</option>
+                                <option value="revshare" {% if request.GET.type == 'revshare' %}selected{% endif %}>{% trans "Revenue Share" %}</option>
+                            </select>
+                        </div>
+
+                        <!-- Valeur -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                {% trans "Valeur (FCFA)" %}
+                            </label>
+                            <div class="grid grid-cols-2 gap-2">
+                                <input type="number" 
+                                       name="min_value" 
+                                       value="{{ request.GET.min_value }}"
+                                       placeholder="{% trans 'Min' %}"
+                                       class="px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white">
+                                <input type="number" 
+                                       name="max_value" 
+                                       value="{{ request.GET.max_value }}"
+                                       placeholder="{% trans 'Max' %}"
+                                       class="px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white">
+                            </div>
+                        </div>
+
+                        <!-- Secteur -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                {% trans "Secteur" %}
+                            </label>
+                            <input type="text" 
+                                   name="secteur" 
+                                   value="{{ request.GET.secteur }}"
+                                   placeholder="{% trans 'Ex: Technologie, Finance...' %}"
+                                   class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white">
+                        </div>
+
+                        <!-- Buttons -->
+                        <div class="space-y-2">
+                            <button type="submit" 
+                                    class="w-full px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
+                                <i class="fas fa-filter mr-2"></i>{% trans "Appliquer les filtres" %}
+                            </button>
+                            <a href="{% url 'offer_filter' %}" 
+                               class="w-full px-4 py-2 bg-gray-200 dark:bg-gray-600 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-300 dark:hover:bg-gray-500 transition-colors text-center block">
+                                {% trans "Réinitialiser" %}
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Results -->
+            <div class="lg:w-3/4">
+                {% if offres %}
+                <div class="mb-6">
+                    <p class="text-gray-600 dark:text-gray-400">
+                        {% blocktrans count counter=offres|length %}
+                            {{ counter }} offre trouvée
+                        {% plural %}
+                            {{ counter }} offres trouvées
+                        {% endblocktrans %}
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    {% for offre in offres %}
+                    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm hover:shadow-md transition-shadow">
+                        <div class="p-6">
+                            <div class="flex items-start justify-between mb-4">
+                                <h3 class="text-lg font-semibold text-gray-900 dark:text-white">{{ offre.titre }}</h3>
+                                <span class="px-2 py-1 text-xs font-medium rounded-full
+                                    {% if offre.type_offre == 'cash' %}bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200
+                                    {% elif offre.type_offre == 'service' %}bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200
+                                    {% elif offre.type_offre == 'material' %}bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200
+                                    {% elif offre.type_offre == 'equity' %}bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200
+                                    {% else %}bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200{% endif %}">
+                                    {{ offre.get_type_offre_display }}
+                                </span>
+                            </div>
+                            
+                            <p class="text-gray-600 dark:text-gray-400 mb-4 line-clamp-3">{{ offre.description|truncatewords:20 }}</p>
+                            
+                            <div class="flex items-center justify-between mb-4">
+                                <span class="text-2xl font-bold text-green-600">{{ offre.value_cfa|floatformat:0 }} FCFA</span>
+                                <span class="text-sm text-gray-500 dark:text-gray-400">
+                                    <i class="fas fa-eye mr-1"></i>{{ offre.views_count }}
+                                </span>
+                            </div>
+                            
+                            <div class="flex items-center mb-4">
+                                <div class="flex-shrink-0">
+                                    {% if offre.actor.profile.photo %}
+                                    <img class="h-8 w-8 rounded-full" src="{{ offre.actor.profile.photo.url }}" alt="{{ offre.actor.email }}">
+                                    {% else %}
+                                    <div class="h-8 w-8 rounded-full bg-gray-300 dark:bg-gray-600 flex items-center justify-center">
+                                        <i class="fas fa-user text-gray-500 dark:text-gray-400"></i>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                                <div class="ml-3">
+                                    <p class="text-sm font-medium text-gray-900 dark:text-white">{{ offre.actor.profile.organisation|default:offre.actor.email }}</p>
+                                    <div class="flex items-center">
+                                        {% for i in "12345" %}
+                                            {% if forloop.counter <= offre.actor.average_rating %}
+                                            <i class="fas fa-star text-yellow-400"></i>
+                                            {% else %}
+                                            <i class="far fa-star text-gray-300 dark:text-gray-600"></i>
+                                            {% endif %}
+                                        {% endfor %}
+                                        <span class="ml-1 text-xs text-gray-500 dark:text-gray-400">({{ offre.actor.average_rating|floatformat:1 }})</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="flex gap-2">
+                                <a href="{% url 'offer_detail' offre.pk %}" 
+                                   class="flex-1 text-center px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
+                                    {% trans "Voir détails" %}
+                                </a>
+                                {% if user.is_entrepreneur %}
+                                <a href="{% url 'application_create' offre.pk %}" 
+                                   class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors">
+                                    <i class="fas fa-paper-plane"></i>
+                                </a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <!-- Pagination -->
+                {% if is_paginated %}
+                <div class="mt-8 flex justify-center">
+                    <nav class="flex items-center space-x-2">
+                        {% if page_obj.has_previous %}
+                        <a href="?{{ request.GET.urlencode }}&page={{ page_obj.previous_page_number }}" 
+                           class="px-3 py-2 text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200">
+                            <i class="fas fa-chevron-left"></i>
+                        </a>
+                        {% endif %}
+                        
+                        {% for num in page_obj.paginator.page_range %}
+                            {% if page_obj.number == num %}
+                            <span class="px-3 py-2 bg-blue-600 text-white rounded">{{ num }}</span>
+                            {% else %}
+                            <a href="?{{ request.GET.urlencode }}&page={{ num }}" 
+                               class="px-3 py-2 text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200">{{ num }}</a>
+                            {% endif %}
+                        {% endfor %}
+                        
+                        {% if page_obj.has_next %}
+                        <a href="?{{ request.GET.urlencode }}&page={{ page_obj.next_page_number }}" 
+                           class="px-3 py-2 text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200">
+                            <i class="fas fa-chevron-right"></i>
+                        </a>
+                        {% endif %}
+                    </nav>
+                </div>
+                {% endif %}
+
+                {% else %}
+                <div class="text-center py-12">
+                    <i class="fas fa-filter text-6xl text-gray-300 dark:text-gray-600 mb-4"></i>
+                    <h3 class="text-xl font-medium text-gray-900 dark:text-white mb-2">{% trans "Aucune offre trouvée" %}</h3>
+                    <p class="text-gray-600 dark:text-gray-400">{% trans "Essayez de modifier vos critères de filtrage" %}</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
